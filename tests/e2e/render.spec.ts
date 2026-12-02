@@ -64,6 +64,19 @@ test.describe("AMIUI Standalone Offline Rendering (E2E)", () => {
     await page.getByRole("button", { name: "Toggle color theme" }).click();
     await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
 
+    // Export standalone HTML copy and verify the exported file renders cleanly offline
+    const [download] = await Promise.all([
+      page.waitForEvent("download"),
+      page.getByRole("button", { name: "Export HTML" }).click(),
+    ]);
+    expect(download.suggestedFilename()).toBe("llm-kv-cache-calculator.html");
+    const exportedPath = join(outDir, "exported-copy.html");
+    await download.saveAs(exportedPath);
+
+    await page.goto(pathToFileURL(exportedPath).toString());
+    await expect(page.getByText("LLM Inference VRAM & KV Cache Calculator")).toBeVisible();
+    await expect(page.getByRole("heading", { name: "41.2 GB" })).toBeVisible();
+
     expect(errors).toEqual([]);
   });
 

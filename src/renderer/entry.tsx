@@ -327,6 +327,53 @@ function AmiuiApp({ payload: initialPayload }: { payload: MountPayload }) {
     }
   }, [followUp]);
 
+  const exportStandaloneHtml = useCallback(() => {
+    try {
+      const runtimeNonce =
+        typeof window !== "undefined"
+          ? (window as unknown as { __nonce__?: string }).__nonce__
+          : undefined;
+      // Avoid deep-cloning the rendered React DOM tree (only clone head + body shell).
+      const docShell = document.documentElement.cloneNode(false) as HTMLElement;
+      docShell.appendChild(document.head.cloneNode(true));
+      const bodyClone = document.body.cloneNode(false) as HTMLElement;
+      for (const child of Array.from(document.body.childNodes)) {
+        if (child instanceof HTMLElement && child.id === "amiui-root") {
+          const emptyRoot = child.cloneNode(false) as HTMLElement;
+          bodyClone.appendChild(emptyRoot);
+        } else {
+          bodyClone.appendChild(child.cloneNode(true));
+        }
+      }
+      // Browsers redact script nonce attributes in outerHTML after execution;
+      // restore the runtime nonce so the exported file satisfies its own CSP.
+      if (runtimeNonce) {
+        bodyClone.querySelectorAll("script").forEach((s) => {
+          s.setAttribute("nonce", runtimeNonce);
+        });
+      }
+      docShell.appendChild(bodyClone);
+      const html = `<!doctype html>\n${docShell.outerHTML}`;
+      const blob = new Blob([html], { type: "text/html;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const slug =
+        (active.title || "amiui-page")
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, "-")
+          .replace(/^-+|-+$/g, "")
+          .slice(0, 64) || "amiui-page";
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `${slug}.html`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 60000);
+    } catch {
+      // ignore export errors
+    }
+  }, [active.title]);
+
   return (
     <div className="amiui-shell">
       <header className="amiui-topbar">
@@ -368,7 +415,16 @@ function AmiuiApp({ payload: initialPayload }: { payload: MountPayload }) {
                 </a>
               ) : null}
             </>
-          ) : null}
+          ) : (
+            <button
+              type="button"
+              className="amiui-icon-btn"
+              onClick={exportStandaloneHtml}
+              title="Download a standalone offline HTML copy to share"
+            >
+              Export HTML
+            </button>
+          )}
           <button
             type="button"
             className="amiui-icon-btn"
