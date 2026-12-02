@@ -148,14 +148,11 @@ body {
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  margin-left: 4px;
   font-size: 12px;
   color: var(--amiui-muted);
   white-space: nowrap;
   flex-shrink: 0;
-}
-
-.amiui-colophon-sep {
-  opacity: 0.45;
 }
 
 .amiui-colophon a {

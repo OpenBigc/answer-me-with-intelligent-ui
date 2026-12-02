@@ -342,7 +342,6 @@ function AmiuiApp({ payload: initialPayload }: { payload: MountPayload }) {
           {active.title ? <span className="amiui-doc-title">{active.title}</span> : null}
           {active.colophon !== false ? (
             <span className="amiui-colophon">
-              <span className="amiui-colophon-sep" aria-hidden="true">·</span>
               <span>Powered by </span>
               <a href={AMIUI_REPO_URL} target="_blank" rel="noopener noreferrer">
                 Answer Me With Intelligent UI
