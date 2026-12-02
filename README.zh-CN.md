@@ -42,7 +42,9 @@
 
 ---
 
-## 快速开始
+## 快速开始（作为 Agent Skill 安装）
+
+`skills/answer-me-with-intelligent-ui/` 遵循 [Agent Skills](https://agentskills.io) 规范（包含 `SKILL.md`、`references/` 以及零依赖单文件 `scripts/amiui.mjs`），仅需 **Node.js >= 20**。
 
 ### 方式一：让 AI Agent 自动安装（推荐）
 
@@ -50,28 +52,40 @@
 
 > 请阅读 `https://raw.githubusercontent.com/OpenBigc/answer-me-with-intelligent-ui/main/INSTALL.md` 并帮我自动安装 Answer Me With Intelligent UI。
 
-完整的 Agent 自动安装说明见 [INSTALL.md](./INSTALL.md)。
-
-### 方式二：从源码构建
-
-需要 **Node.js >= 20** 和 **pnpm**。
+或者直接用 `skills` CLI 一键安装（无需 clone 与构建）：
 
 ```bash
-git clone https://github.com/OpenBigc/answer-me-with-intelligent-ui.git
+npx -y skills add OpenBigc/answer-me-with-intelligent-ui -g -y
+```
+
+### 方式二：通过内置 CLI 手动安装
+
+```bash
+git clone --depth 1 https://github.com/OpenBigc/answer-me-with-intelligent-ui.git
 cd answer-me-with-intelligent-ui
+
+# 默认安装到 ~/.agents/skills/answer-me-with-intelligent-ui
+node skills/answer-me-with-intelligent-ui/scripts/amiui.mjs install
+
+# 或指定目标 Agent（agents | claude | codex | pi）或 --dest <目录>
+node skills/answer-me-with-intelligent-ui/scripts/amiui.mjs install --target claude
+```
+
+安装后，Agent 会自动判断问题是否适合使用 Intelligent UI（或在你明确要求时触发），先校验 DSL，同一会话第 1 次输出独立离线 HTML，第 2 次起自动拉起后台 Browser Sidecar 复用同一标签页，并在终端返回简洁摘要。
+
+---
+
+## 本地开发与运行示例
+
+如需从源码构建或在本地直接运行示例（需要 **Node.js >= 20** 与 **pnpm**）：
+
+```bash
 pnpm install
 pnpm run build
-```
 
-### 2. 环境自检
-
-```bash
+# 环境自检（检查 Node.js、组件库与离线渲染包）
 node dist/cli/amiui.mjs doctor
-```
 
-### 3. 渲染示例页面
-
-```bash
 # 渲染 LLM 9B / 300K KV Cache 交互式显存计算器并在浏览器打开
 node dist/cli/amiui.mjs render examples/calculators/llm-kv-cache.openui
 
@@ -81,29 +95,6 @@ node dist/cli/amiui.mjs render examples/algorithms/rope-rotation.openui --no-ope
 # 通过 stdin 校验 OpenUI Lang
 cat examples/comparisons/rlhf-algorithms.openui | node dist/cli/amiui.mjs validate
 ```
-
----
-
-## 作为 Agent Skill 安装
-
-`skills/answer-me-with-intelligent-ui/` 遵循 [Agent Skills](https://agentskills.io) 规范，采用渐进式披露结构（`SKILL.md` + `references/` + 零依赖单文件 `scripts/amiui.mjs`）。
-
-可通过 CLI 一键安装到常见 Agent 目录：
-
-```bash
-# 默认安装到 ~/.agents/skills/answer-me-with-intelligent-ui
-node dist/cli/amiui.mjs install
-
-# 或指定目标 Agent：agents | claude | codex | pi
-node dist/cli/amiui.mjs install --target claude
-node dist/cli/amiui.mjs install --target codex
-node dist/cli/amiui.mjs install --target pi
-
-# 或安装到任意自定义目录
-node dist/cli/amiui.mjs install --dest /path/to/skills/answer-me-with-intelligent-ui
-```
-
-安装后，Agent 会自动判断问题是否适合使用 Intelligent UI（或在你明确要求时触发），先校验 DSL 再渲染离线页面（或在检测到本地 Sidecar 时实时推送），并在终端返回简洁摘要。
 
 ---
 

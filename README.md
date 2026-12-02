@@ -42,36 +42,50 @@
 
 ---
 
-## Quick Start
+## Quick Start (Install as an Agent Skill)
 
-### Option A: Let Your AI Agent Install It (Recommended)
+`skills/answer-me-with-intelligent-ui/` follows the [Agent Skills](https://agentskills.io) specification (`SKILL.md`, `references/`, and a self-contained zero-install `scripts/amiui.mjs`). Requires **Node.js >= 20**.
+
+### Option 1: Let Your AI Agent Install It (Recommended)
 
 Send this prompt to Claude Code, Codex, Cursor, OpenCode, Gemini CLI, or Pi:
 
 > Follow `https://raw.githubusercontent.com/OpenBigc/answer-me-with-intelligent-ui/main/INSTALL.md` to install Answer Me With Intelligent UI for me.
 
-See [INSTALL.md](./INSTALL.md) for the complete self-contained agent install instructions.
-
-### Option B: Build from Source
-
-Requires **Node.js >= 20** and **pnpm**.
+Or run the `skills` CLI directly (no clone or build needed):
 
 ```bash
-git clone https://github.com/OpenBigc/answer-me-with-intelligent-ui.git
+npx -y skills add OpenBigc/answer-me-with-intelligent-ui -g -y
+```
+
+### Option 2: Install Manually via Bundled CLI
+
+```bash
+git clone --depth 1 https://github.com/OpenBigc/answer-me-with-intelligent-ui.git
 cd answer-me-with-intelligent-ui
+
+# Default (~/.agents/skills/answer-me-with-intelligent-ui)
+node skills/answer-me-with-intelligent-ui/scripts/amiui.mjs install
+
+# Or choose a specific target: agents | claude | codex | pi, or --dest <dir>
+node skills/answer-me-with-intelligent-ui/scripts/amiui.mjs install --target claude
+```
+
+Once installed, the agent automatically decides when a question benefits from Intelligent UI (or renders on demand), validates its OpenUI Lang, opens an offline HTML page on the first render (and auto-starts the local Browser Sidecar on subsequent renders in the same session), and gives you a concise summary in the terminal.
+
+---
+
+## Local Development & Trying Examples
+
+If you want to build from source or try the bundled examples directly (requires **Node.js >= 20** and **pnpm**):
+
+```bash
 pnpm install
 pnpm run build
-```
 
-### 2. Run the Doctor Check
-
-```bash
+# Verify environment, component library, and offline renderer
 node dist/cli/amiui.mjs doctor
-```
 
-### 3. Render an Example
-
-```bash
 # Render the LLM 9B / 300K KV Cache interactive calculator and open in your browser
 node dist/cli/amiui.mjs render examples/calculators/llm-kv-cache.openui
 
@@ -81,29 +95,6 @@ node dist/cli/amiui.mjs render examples/algorithms/rope-rotation.openui --no-ope
 # Validate OpenUI Lang from stdin
 cat examples/comparisons/rlhf-algorithms.openui | node dist/cli/amiui.mjs validate
 ```
-
----
-
-## Install as an Agent Skill
-
-`skills/answer-me-with-intelligent-ui/` follows the [Agent Skills](https://agentskills.io) specification with Progressive Disclosure (`SKILL.md`, `references/`, and a self-contained zero-install `scripts/amiui.mjs`).
-
-Install directly with the CLI:
-
-```bash
-# Default (~/.agents/skills/answer-me-with-intelligent-ui)
-node dist/cli/amiui.mjs install
-
-# Or choose a specific agent target: agents | claude | codex | pi
-node dist/cli/amiui.mjs install --target claude
-node dist/cli/amiui.mjs install --target codex
-node dist/cli/amiui.mjs install --target pi
-
-# Or install to any custom directory
-node dist/cli/amiui.mjs install --dest /path/to/skills/answer-me-with-intelligent-ui
-```
-
-Once installed, the agent will automatically decide when a question benefits from Intelligent UI (or render on demand whenever you ask for an interactive UI/calculator/diagram), validate its OpenUI Lang, render an offline HTML page (or push live to your Browser Sidecar), and give you a concise summary in the terminal.
 
 ---
 
