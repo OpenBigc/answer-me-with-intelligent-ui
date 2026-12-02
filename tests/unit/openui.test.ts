@@ -55,12 +55,25 @@ describe("validateOpenUI", () => {
 
   it("validates all bundled examples/*.openui files", () => {
     const files = collectExamples(join(process.cwd(), "examples"));
-    expect(files.length).toBeGreaterThanOrEqual(5);
+    expect(files.length).toBeGreaterThanOrEqual(7);
     for (const file of files) {
       const code = readFileSync(file, "utf8");
       const res = validateOpenUI(code);
       expect(res.valid, `Expected ${file} to be valid, got: ${JSON.stringify(res.errors)}`).toBe(true);
     }
+  });
+
+  it("warns when L2 HtmlView is used and flags external URLs", () => {
+    const clean = validateOpenUI('root = Col([HtmlView("<div>hi</div>", 200, "Demo")])');
+    expect(clean.valid).toBe(true);
+    expect(clean.warnings.some((w) => w.code === "l2-htmlview-used")).toBe(true);
+    expect(clean.warnings.some((w) => w.code === "l2-external-url-blocked")).toBe(false);
+
+    const withCdn = validateOpenUI(
+      'root = Col([HtmlView("<script src=\\"https://cdn.jsdelivr.net/npm/foo\\"></script>", 200)])',
+    );
+    expect(withCdn.valid).toBe(true);
+    expect(withCdn.warnings.some((w) => w.code === "l2-external-url-blocked")).toBe(true);
   });
 });
 

@@ -20,6 +20,10 @@
 | --- | --- |
 | ![RoPE 2D Rotation](./docs/assets/rope-rotation.png) | ![RLHF Comparison](./docs/assets/rlhf-comparison.png) |
 
+| L2 Sandboxed Simulation (Thin Lens Ray Optics) |
+| --- |
+| ![Thin Lens Ray Optics](./docs/assets/thin-lens-optics.png) |
+
 ---
 
 ## Why AMIUI?
@@ -154,6 +158,7 @@ Render options:
 - [`examples/algorithms/transformer-architecture.openui`](./examples/algorithms/transformer-architecture.openui) — Decoder-only Transformer SVG architecture diagram with interactive stage breakdown & KaTeX attention formula
 - [`examples/algorithms/rope-rotation.openui`](./examples/algorithms/rope-rotation.openui) — Interactive RoPE 2D vector rotation diagram driven by Token Position & Frequency sliders
 - [`examples/algorithms/attention-zh.openui`](./examples/algorithms/attention-zh.openui) — Chinese + KaTeX math + Python code + interactive complexity calculator
+- [`examples/simulations/thin-lens-optics.openui`](./examples/simulations/thin-lens-optics.openui) — **L2 Sandboxed `HtmlView`** interactive Thin Lens ray-tracing physics simulation (HTML5 Canvas, pointer dragging, zero network access)
 
 ---
 

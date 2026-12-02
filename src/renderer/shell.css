@@ -366,6 +366,56 @@ body {
   color: var(--amiui-muted);
 }
 
+.amiui-htmlview-wrap {
+  border: 1px solid var(--amiui-border);
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--amiui-surface);
+}
+
+.amiui-htmlview-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--amiui-border);
+  background: var(--amiui-surface-elevated);
+  font-size: 12px;
+}
+
+.amiui-htmlview-badge {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: rgba(37, 99, 235, 0.12);
+  color: var(--amiui-accent);
+  flex-shrink: 0;
+}
+
+.amiui-htmlview-title {
+  font-weight: 600;
+  color: var(--amiui-ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.amiui-htmlview-meta {
+  margin-left: auto;
+  font-size: 11px;
+  color: var(--amiui-muted);
+  flex-shrink: 0;
+}
+
+.amiui-htmlview-frame {
+  display: block;
+  width: 100%;
+  border: 0;
+  background: transparent;
+}
+
 @media (max-width: 600px) {
   .amiui-topbar {
     padding: 8px 12px;

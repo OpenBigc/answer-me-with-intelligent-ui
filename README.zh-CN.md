@@ -20,6 +20,10 @@
 | --- | --- |
 | ![RoPE 2D Rotation](./docs/assets/rope-rotation.png) | ![RLHF Comparison](./docs/assets/rlhf-comparison.png) |
 
+| L2 沙箱物理仿真（薄透镜光路追踪） |
+| --- |
+| ![Thin Lens Ray Optics](./docs/assets/thin-lens-optics.png) |
+
 ---
 
 ## 为什么选择 AMIUI？
@@ -154,6 +158,7 @@ amiui doctor                       检查 Node.js、组件库、离线渲染包�
 - [`examples/algorithms/transformer-architecture.openui`](./examples/algorithms/transformer-architecture.openui) — Decoder-only Transformer 架构 SVG 示意图与分阶段交互说明
 - [`examples/algorithms/rope-rotation.openui`](./examples/algorithms/rope-rotation.openui) — RoPE 旋转位置编码二维向量旋转交互演示
 - [`examples/algorithms/attention-zh.openui`](./examples/algorithms/attention-zh.openui) — 中文 + KaTeX 公式 + Python 代码 + 交互式复杂度计算示例
+- [`examples/simulations/thin-lens-optics.openui`](./examples/simulations/thin-lens-optics.openui) — **L2 沙箱 `HtmlView`** 薄透镜光路交互仿真（HTML5 Canvas + 鼠标拖拽 + 严格离线隔离）
 
 ---
 

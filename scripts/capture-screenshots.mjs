@@ -37,6 +37,12 @@ const targets = [
     theme: "light",
     viewport: { width: 1080, height: 860 },
   },
+  {
+    name: "thin-lens-optics",
+    source: "examples/simulations/thin-lens-optics.openui",
+    theme: "light",
+    viewport: { width: 1080, height: 960 },
+  },
 ];
 
 async function main() {

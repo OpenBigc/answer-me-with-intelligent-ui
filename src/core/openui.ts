@@ -102,14 +102,23 @@ export function validateOpenUI(rawInput: string): ValidationResult {
     });
   }
 
-  // Warn if HtmlView is used (L2 sandbox) so agents/users are aware
+  // Warn if HtmlView is used (L2 sandbox) and flag external CDN/network references
   if (/\bHtmlView\s*\(/.test(code)) {
     warnings.push({
       severity: "warning",
       code: "l2-htmlview-used",
       message:
-        "Program uses L2 sandboxed `HtmlView(...)`. Ensure L1 components/Svg cannot fulfill this need and keep inline HTML self-contained.",
+        "Program uses L2 sandboxed `HtmlView(...)`. Runs inside an offline isolated iframe (`sandbox='allow-scripts'`, `connect-src 'none'`).",
     });
+
+    if (/https?:\/\/[^\s"'<>]+/i.test(code)) {
+      warnings.push({
+        severity: "warning",
+        code: "l2-external-url-blocked",
+        message:
+          "External URL detected alongside `HtmlView(...)`. AMIUI's L2 sandbox blocks all external scripts, stylesheets, and network requests (`connect-src 'none'`); inline all JS/CSS for 100% offline execution.",
+      });
+    }
   }
 
   return {

@@ -1,7 +1,8 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { Renderer, BuiltinActionType } from "@openuidev/react-lang";
-import { ThemeProvider, library } from "@openuidev/intelligent-ui-library";
+import { ThemeProvider } from "@openuidev/intelligent-ui-library";
+import { amiuiLibrary } from "./amiui-library.js";
 import "./shell.css";
 
 interface ActionPayload {
@@ -468,7 +469,7 @@ function AmiuiApp({ payload: initialPayload }: { payload: MountPayload }) {
                     active.fallbackMarkdown ||
                       "### Raw Input\n\n```text\n" + active.code + "\n```",
                   )})])`}
-                  library={library}
+                  library={amiuiLibrary}
                   isStreaming={false}
                 />
               </div>
@@ -495,7 +496,7 @@ function AmiuiApp({ payload: initialPayload }: { payload: MountPayload }) {
                 <div className="amiui-canvas">
                   <Renderer
                     response={active.code}
-                    library={library}
+                    library={amiuiLibrary}
                     isStreaming={false}
                     onAction={handleAction as never}
                     onParseResult={(result) => {
