@@ -124,16 +124,16 @@ function SandboxedHtmlView({
 
   return (
     <div className="amiui-htmlview-wrap" data-amiui-sandbox="l2">
-      <div className="amiui-htmlview-header">
-        <span className="amiui-htmlview-badge">L2 SANDBOX</span>
-        <span className="amiui-htmlview-title">{title || "Interactive Sandbox"}</span>
-        <span className="amiui-htmlview-meta">offline · isolated iframe</span>
-      </div>
+      {title ? (
+        <div className="amiui-htmlview-header">
+          <span className="amiui-htmlview-title">{title}</span>
+        </div>
+      ) : null}
       <iframe
         ref={frameRef}
         className="amiui-htmlview-frame"
         style={{ height: boxHeight }}
-        title={title || "Interactive Sandbox"}
+        title={title || "Interactive view"}
         sandbox="allow-scripts"
         srcDoc={srcDoc}
         referrerPolicy="no-referrer"

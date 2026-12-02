@@ -49,10 +49,10 @@ test.describe("Phase 2: L2 HtmlView Sandbox & Optics Simulation (E2E)", () => {
     await page.goto(pathToFileURL(outPath).toString());
 
     await expect(
-      page.getByRole("heading", { name: "Thin Lens & Snell's Law Interactive Ray Optics" }),
+      page.getByRole("heading", { name: "Thin Lens Interactive Ray Optics" }),
     ).toBeVisible();
     await expect(page.locator("[data-amiui-sandbox='l2']")).toBeVisible();
-    await expect(page.locator(".amiui-htmlview-badge")).toHaveText("L2 SANDBOX");
+    await expect(page.getByText("L2 SANDBOX")).toHaveCount(0);
 
     // Verify iframe sandbox attribute is strictly allow-scripts (no allow-same-origin)
     const iframe = page.locator("iframe.amiui-htmlview-frame");
