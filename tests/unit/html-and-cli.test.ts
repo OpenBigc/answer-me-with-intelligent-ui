@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 
 const CLI_BIN = join(process.cwd(), "dist/cli/amiui.mjs");
 
@@ -112,6 +112,59 @@ describe("amiui standalone CLI", () => {
       expect(parsed.ok).toBe(true);
       expect(parsed.target).toBe("custom");
       expect(readFileSync(join(dest, "SKILL.md"), "utf8")).toContain("name: answer-me-with-intelligent-ui");
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("enables colophon by default and lets users disable it via `amiui config set colophon off`", () => {
+    const dir = mkdtempSync(join(tmpdir(), "amiui-cfg-test-"));
+    try {
+      const env = { ...process.env, AMIUI_HOME: dir };
+      const outOn = join(dir, "on.html");
+      const outOff = join(dir, "off.html");
+      const outFlag = join(dir, "flag.html");
+      const dsl = 'root = Col([Title("Colophon Test", "lg")])';
+
+      const r1 = spawnSync(
+        process.execPath,
+        [CLI_BIN, "render", "--no-open", "--no-sidecar", "--out", outOn],
+        { input: dsl, encoding: "utf8", env },
+      );
+      expect(r1.status).toBe(0);
+      expect(readFileSync(outOn, "utf8")).toContain('"colophon":true');
+
+      const rFlag = spawnSync(
+        process.execPath,
+        [CLI_BIN, "render", "--no-open", "--no-sidecar", "--no-colophon", "--out", outFlag],
+        { input: dsl, encoding: "utf8", env },
+      );
+      expect(rFlag.status).toBe(0);
+      expect(readFileSync(outFlag, "utf8")).toContain('"colophon":false');
+
+      const rSet = spawnSync(
+        process.execPath,
+        [CLI_BIN, "config", "set", "colophon", "off"],
+        { encoding: "utf8", env },
+      );
+      expect(rSet.status).toBe(0);
+      expect(rSet.stdout).toContain("Set colophon = off");
+
+      const rGet = spawnSync(
+        process.execPath,
+        [CLI_BIN, "config", "get", "colophon"],
+        { encoding: "utf8", env },
+      );
+      expect(rGet.status).toBe(0);
+      expect(rGet.stdout.trim()).toBe("off");
+
+      const r2 = spawnSync(
+        process.execPath,
+        [CLI_BIN, "render", "--no-open", "--no-sidecar", "--out", outOff],
+        { input: dsl, encoding: "utf8", env },
+      );
+      expect(r2.status).toBe(0);
+      expect(readFileSync(outOff, "utf8")).toContain('"colophon":false');
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }

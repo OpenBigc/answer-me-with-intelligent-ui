@@ -144,6 +144,23 @@ body {
   flex: 1;
 }
 
+.amiui-colophon {
+  margin: 0 0 12px;
+  font-size: 12px;
+  color: var(--amiui-muted);
+  line-height: 1.4;
+}
+
+.amiui-colophon a {
+  color: var(--amiui-muted);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.amiui-colophon a:hover {
+  color: var(--amiui-ink);
+}
+
 .amiui-canvas {
   width: 100%;
   overflow: visible;

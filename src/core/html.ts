@@ -13,6 +13,8 @@ export interface RenderHtmlOptions {
   mode?: "openui" | "fallback";
   validationErrors?: string[];
   fallbackMarkdown?: string;
+  colophon?: boolean;
+  version?: string;
   sidecar?: {
     session: string;
     entryId?: string;
@@ -112,6 +114,8 @@ export function buildStandaloneHtml(options: RenderHtmlOptions): string {
     mode: options.mode ?? "openui",
     validationErrors: options.validationErrors ?? [],
     fallbackMarkdown: options.fallbackMarkdown,
+    colophon: options.colophon ?? true,
+    version: options.version ?? "0.1.0",
     sidecar: options.sidecar,
     generatedAt: new Date().toISOString(),
   };

@@ -1,5 +1,6 @@
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
 import type { AddressInfo } from "node:net";
+import { loadConfig } from "../core/config.js";
 import { buildStandaloneHtml, inferTitleFromCode } from "../core/html.js";
 import { stripCodeFences, validateOpenUI } from "../core/openui.js";
 import {
@@ -157,6 +158,7 @@ export async function startSidecarServer(
           mode: entry.mode,
           validationErrors: entry.validationErrors,
           fallbackMarkdown: entry.fallbackMarkdown,
+          colophon: loadConfig(options?.homeDir).colophon,
         });
         const filename = `${entry.title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "amiui-page"}.html`;
         res.writeHead(200, {
@@ -268,6 +270,7 @@ export async function startSidecarServer(
           mode: activeEntry?.mode ?? "openui",
           validationErrors: activeEntry?.validationErrors ?? [],
           fallbackMarkdown: activeEntry?.fallbackMarkdown,
+          colophon: loadConfig(options?.homeDir).colophon,
           sidecar: {
             session,
             entryId: activeEntry?.id,

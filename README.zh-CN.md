@@ -26,7 +26,9 @@
 
 ## 为什么选择 AMIUI？
 
-使用 **3 个全新、上下文完全隔离的子 Agent**（相同模型、零历史上下文），输入完全一致的用户提问：
+使用 **3 个全新、上下文完全隔离的子 Agent**（相同模型、零历史上下文），在两个不同场景下实测对比：
+
+### 场景 1：交互式计算器 —— *LLM API vs 自建 GPU 推理月度成本*
 
 > *“请只做一个紧凑、单屏可看全的「LLM API vs 自建 GPU 推理月度成本计算器」页面，支持实时调节每日请求数（1K–100K）、平均输入/输出 Token、API 价格档位（GPT-4o / Claude Sonnet / DeepSeek）和自建 GPU 方案（1xL40S / 1xA100 / 2xH100），实时展示 API 月度总成本、自建 GPU 月度总成本、盈亏平衡点以及柱状图对比。”*
 
@@ -36,9 +38,23 @@
 | **2. `answer-me-with-html`** | 6,812 | 109.8s | **否**（仅静态表格与图表） |
 | **3. `answer-me-with-intelligent-ui`（AMIUI）** | **5,212**（比手写 HTML 省 **2.5×**） | **69.5s**（比手写 HTML 快 **1.6×**） | **是** |
 
-| 1. 直接手写 HTML（输出 `13,288` tokens · `108.1s`） | 2. `answer-me-with-html`（输出 `6,812` tokens · `109.8s`） | 3. **AMIUI**（输出 `5,212` tokens · `69.5s`） |
+| 1. 直接手写 HTML（`13,288` tokens · `108.1s`） | 2. `answer-me-with-html`（`6,812` tokens · `109.8s`） | 3. **AMIUI**（`5,212` tokens · `69.5s`） |
 | --- | --- | --- |
-| ![Raw HTML Result](./docs/assets/compare/cost-raw.png) | ![answer-me-with-html Result](./docs/assets/compare/cost-amh.png) | ![AMIUI Result](./docs/assets/compare/cost-amiui.png) |
+| ![Raw HTML Cost Calculator](./docs/assets/compare/cost-raw.png) | ![answer-me-with-html Cost Calculator](./docs/assets/compare/cost-amh.png) | ![AMIUI Cost Calculator](./docs/assets/compare/cost-amiui.png) |
+
+### 场景 2：分步交互图解 —— *HTTP 请求完整生命周期*
+
+> *“请做一个紧凑、单屏可看全的「HTTP 请求完整生命周期（DNS → TCP → TLS 1.3 → HTTP → 响应渲染）分步交互图解」页面：包含 5 个可点击切换的步骤、上一步/下一步按钮与底部步骤条，中间有随步骤动态高亮的 SVG 数据包流向图，并展示核心报文与耗时要点。”*
+
+| 方案 | 输出 Token | 耗时 | 可交互？ |
+| --- | --- | --- | --- |
+| **1. 直接让模型手写 HTML/JS** | 16,316 | 163.9s | 是 |
+| **2. `answer-me-with-html`** | 3,478 | 62.7s | 部分（仅静态 Mermaid 节点高亮，横向图易裁切） |
+| **3. `answer-me-with-intelligent-ui`（AMIUI）** | **14,128** | **156.4s** | **是**（每步独立动态 SVG + 底部步骤条联动） |
+
+| 1. 直接手写 HTML（`16,316` tokens · `163.9s`） | 2. `answer-me-with-html`（`3,478` tokens · `62.7s`） | 3. **AMIUI**（`14,128` tokens · `156.4s`） |
+| --- | --- | --- |
+| ![Raw HTML HTTP Lifecycle](./docs/assets/compare/http-raw.png) | ![answer-me-with-html HTTP Lifecycle](./docs/assets/compare/http-amh.png) | ![AMIUI HTTP Lifecycle](./docs/assets/compare/http-amiui.png) |
 
 ### 三层渲染策略
 
@@ -141,6 +157,7 @@ amiui validate [file] [--json]     校验 OpenUI Lang 语法、引用与组件�
 amiui components [--json]          列出全部 52 个可用 Intelligent UI 组件
 amiui prompt                       输出 OpenUI Lang 语法与组件签名 Prompt
 amiui install [options]            一键安装 Agent Skill 到 ~/.agents、~/.claude、~/.codex 或 ~/.pi
+amiui config [list|get|set]        查看或修改用户配置（如 `amiui config set colophon off` 关闭顶部署名与 Star 外链，默认开启）
 amiui doctor                       检查 Node.js、组件库、离线渲染包与浏览器打开器
 ```
 

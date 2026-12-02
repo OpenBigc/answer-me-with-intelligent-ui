@@ -26,7 +26,9 @@
 
 ## Why AMIUI?
 
-Benchmark across **3 fresh, isolated sub-agents** (identical model, zero prior history) given the exact same prompt:
+Benchmarked across **3 fresh, isolated sub-agents** (identical model, zero prior history) on two different tasks:
+
+### Case 1: Interactive Calculator — *LLM API vs Self-Hosted GPU Monthly Cost*
 
 > *"Build a compact, single-screen **LLM API vs Self-Hosted GPU Monthly Cost Calculator** with live controls for daily requests (1K–100K), avg input/output tokens, API pricing tier (GPT-4o / Claude Sonnet / DeepSeek), and self-hosted GPU option (1xL40S / 1xA100 / 2xH100), showing monthly API cost, GPU cost, break-even daily requests, and a bar chart comparison."*
 
@@ -36,9 +38,23 @@ Benchmark across **3 fresh, isolated sub-agents** (identical model, zero prior h
 | **2. `answer-me-with-html`** | 6,812 | 109.8s | **No** (static tables & charts) |
 | **3. `answer-me-with-intelligent-ui` (AMIUI)** | **5,212** (**2.5× fewer** than raw HTML) | **69.5s** (**1.6× faster**) | **Yes** |
 
-| 1. Raw HTML (`13,288` output tokens · `108.1s`) | 2. `answer-me-with-html` (`6,812` output tokens · `109.8s`) | 3. **AMIUI** (`5,212` output tokens · `69.5s`) |
+| 1. Raw HTML (`13,288` tokens · `108.1s`) | 2. `answer-me-with-html` (`6,812` tokens · `109.8s`) | 3. **AMIUI** (`5,212` tokens · `69.5s`) |
 | --- | --- | --- |
-| ![Raw HTML Result](./docs/assets/compare/cost-raw.png) | ![answer-me-with-html Result](./docs/assets/compare/cost-amh.png) | ![AMIUI Result](./docs/assets/compare/cost-amiui.png) |
+| ![Raw HTML Cost Calculator](./docs/assets/compare/cost-raw.png) | ![answer-me-with-html Cost Calculator](./docs/assets/compare/cost-amh.png) | ![AMIUI Cost Calculator](./docs/assets/compare/cost-amiui.png) |
+
+### Case 2: Interactive Step-by-Step Diagram — *HTTP Request Lifecycle*
+
+> *"Build a compact, single-screen **HTTP Request Lifecycle (DNS → TCP → TLS 1.3 → HTTP → Render)** step-by-step interactive diagram with 5 clickable stages, Prev/Next buttons, a dynamic SVG packet-flow diagram highlighting each stage, and key headers/latency notes."*
+
+| Approach | Output Tokens | Elapsed Time | Interactive? |
+| --- | --- | --- | --- |
+| **1. Model writes raw HTML/JS** | 16,316 | 163.9s | Yes |
+| **2. `answer-me-with-html`** | 3,478 | 62.7s | Partial (static Mermaid walkthrough; horizontal diagram clips) |
+| **3. `answer-me-with-intelligent-ui` (AMIUI)** | **14,128** | **156.4s** | **Yes** (per-step dynamic SVG + interactive step bar) |
+
+| 1. Raw HTML (`16,316` tokens · `163.9s`) | 2. `answer-me-with-html` (`3,478` tokens · `62.7s`) | 3. **AMIUI** (`14,128` tokens · `156.4s`) |
+| --- | --- | --- |
+| ![Raw HTML HTTP Lifecycle](./docs/assets/compare/http-raw.png) | ![answer-me-with-html HTTP Lifecycle](./docs/assets/compare/http-amh.png) | ![AMIUI HTTP Lifecycle](./docs/assets/compare/http-amiui.png) |
 
 ### Three-Tier Rendering Strategy
 
@@ -141,6 +157,7 @@ amiui validate [file] [--json]     Validate OpenUI Lang syntax, references, and 
 amiui components [--json]          List all 52 available Intelligent UI components
 amiui prompt                       Print the OpenUI Lang system prompt & component signatures
 amiui install [options]            Install the Agent Skill into ~/.agents, ~/.claude, ~/.codex, or ~/.pi
+amiui config [list|get|set]        View or update user settings (e.g. `amiui config set colophon off`, enabled by default)
 amiui doctor                       Check Node.js, component library, offline bundle, and browser opener
 ```
 
