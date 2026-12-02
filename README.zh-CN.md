@@ -26,33 +26,25 @@
 
 ## 为什么选择 AMIUI？
 
-使用 **3 个全新、上下文完全隔离的子 Agent**（相同模型、零历史上下文），在两个不同场景下实测对比：
+基于 `answer-me-with-html/bench` 的 3 道标准题（*TCP 三次握手与四次挥手*、*Redis vs Memcached*、*git merge vs git rebase*），使用 **3 个全新、上下文完全隔离的子 Agent**（相同模型、零历史上下文，可用 `node bench/run.mjs` 复现）实测统计：
 
-### 场景 1：交互式计算器 —— *LLM API vs 自建 GPU 推理月度成本*
-
-> *“请只做一个紧凑、单屏可看全的「LLM API vs 自建 GPU 推理月度成本计算器」页面，支持实时调节每日请求数（1K–100K）、平均输入/输出 Token、API 价格档位（GPT-4o / Claude Sonnet / DeepSeek）和自建 GPU 方案（1xL40S / 1xA100 / 2xH100），实时展示 API 月度总成本、自建 GPU 月度总成本、盈亏平衡点以及柱状图对比。”*
-
-| 方案 | 输出 Token | 耗时 | 可交互？ |
+| 方案 | 输出 Token（3 题均值） | 耗时（3 题均值） | 可交互？ |
 | --- | --- | --- | --- |
-| **1. 直接让模型手写 HTML/JS** | 13,288 | 108.1s | 是 |
-| **2. `answer-me-with-html`** | 6,812 | 109.8s | **否**（仅静态表格与图表） |
-| **3. `answer-me-with-intelligent-ui`（AMIUI）** | **5,212**（比手写 HTML 省 **2.5×**） | **69.5s**（比手写 HTML 快 **1.6×**） | **是** |
+| **1. 直接让模型手写 HTML/JS** | 4,638 *(4,750 / 4,829 / 4,335)* | 77.9s *(71.9s / 86.1s / 75.8s)* | 是 |
+| **2. `answer-me-with-html`** | 893 *(901 / 994 / 784)* | 25.4s *(25.5s / 26.9s / 23.7s)* | **否**（仅静态图文与图表） |
+| **3. `answer-me-with-intelligent-ui`（AMIUI）** | **1,790** *(2,005 / 1,571 / 1,794 · 比手写 HTML 省 **2.6×**)* | **47.5s** *(59.4s / 38.6s / 44.4s · 快 **1.6×**)* | **是**（实时控件 + 响应式 SVG） |
 
-| 1. 直接手写 HTML（`13,288` tokens · `108.1s`） | 2. `answer-me-with-html`（`6,812` tokens · `109.8s`） | 3. **AMIUI**（`5,212` tokens · `69.5s`） |
+### 效果对比截图
+
+#### 场景 1：交互式计算器 —— *LLM API vs 自建 GPU 推理月度成本*
+
+| 1. 直接手写 HTML | 2. `answer-me-with-html`（静态） | 3. **AMIUI**（可交互） |
 | --- | --- | --- |
 | ![Raw HTML Cost Calculator](./docs/assets/compare/cost-raw.png) | ![answer-me-with-html Cost Calculator](./docs/assets/compare/cost-amh.png) | ![AMIUI Cost Calculator](./docs/assets/compare/cost-amiui.png) |
 
-### 场景 2：分步交互图解 —— *HTTP 请求完整生命周期*
+#### 场景 2：分步交互图解 —— *HTTP 请求完整生命周期*
 
-> *“请做一个紧凑、单屏可看全的「HTTP 请求完整生命周期（DNS → TCP → TLS 1.3 → HTTP → 响应渲染）分步交互图解」页面：包含 5 个可点击切换的步骤、上一步/下一步按钮与底部步骤条，中间有随步骤动态高亮的 SVG 数据包流向图，并展示核心报文与耗时要点。”*
-
-| 方案 | 输出 Token | 耗时 | 可交互？ |
-| --- | --- | --- | --- |
-| **1. 直接让模型手写 HTML/JS** | 16,316 | 163.9s | 是 |
-| **2. `answer-me-with-html`** | 3,478 | 62.7s | 部分（仅静态 Mermaid 节点高亮，横向图易裁切） |
-| **3. `answer-me-with-intelligent-ui`（AMIUI）** | **14,128** | **156.4s** | **是**（每步独立动态 SVG + 底部步骤条联动） |
-
-| 1. 直接手写 HTML（`16,316` tokens · `163.9s`） | 2. `answer-me-with-html`（`3,478` tokens · `62.7s`） | 3. **AMIUI**（`14,128` tokens · `156.4s`） |
+| 1. 直接手写 HTML | 2. `answer-me-with-html`（静态 Mermaid） | 3. **AMIUI**（动态交互 SVG） |
 | --- | --- | --- |
 | ![Raw HTML HTTP Lifecycle](./docs/assets/compare/http-raw.png) | ![answer-me-with-html HTTP Lifecycle](./docs/assets/compare/http-amh.png) | ![AMIUI HTTP Lifecycle](./docs/assets/compare/http-amiui.png) |
 

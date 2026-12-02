@@ -26,33 +26,25 @@
 
 ## Why AMIUI?
 
-Benchmarked across **3 fresh, isolated sub-agents** (identical model, zero prior history) on two different tasks:
+Benchmarked across **3 fresh, isolated sub-agents** (same model, zero prior history) on the 3 standard topics from `answer-me-with-html/bench` (*TCP handshake & teardown*, *Redis vs Memcached*, *git merge vs git rebase*; reproducible via `node bench/run.mjs`):
 
-### Case 1: Interactive Calculator — *LLM API vs Self-Hosted GPU Monthly Cost*
-
-> *"Build a compact, single-screen **LLM API vs Self-Hosted GPU Monthly Cost Calculator** with live controls for daily requests (1K–100K), avg input/output tokens, API pricing tier (GPT-4o / Claude Sonnet / DeepSeek), and self-hosted GPU option (1xL40S / 1xA100 / 2xH100), showing monthly API cost, GPU cost, break-even daily requests, and a bar chart comparison."*
-
-| Approach | Output Tokens | Elapsed Time | Interactive? |
+| Approach | Output Tokens (3-topic avg) | Elapsed Time (3-topic avg) | Interactive? |
 | --- | --- | --- | --- |
-| **1. Model writes raw HTML/JS** | 13,288 | 108.1s | Yes |
-| **2. `answer-me-with-html`** | 6,812 | 109.8s | **No** (static tables & charts) |
-| **3. `answer-me-with-intelligent-ui` (AMIUI)** | **5,212** (**2.5× fewer** than raw HTML) | **69.5s** (**1.6× faster**) | **Yes** |
+| **1. Model writes raw HTML/JS** | 4,638 *(4,750 / 4,829 / 4,335)* | 77.9s *(71.9s / 86.1s / 75.8s)* | Yes |
+| **2. `answer-me-with-html`** | 893 *(901 / 994 / 784)* | 25.4s *(25.5s / 26.9s / 23.7s)* | **No** (static Markdown & diagrams) |
+| **3. `answer-me-with-intelligent-ui` (AMIUI)** | **1,790** *(2,005 / 1,571 / 1,794 · **2.6× fewer** than raw HTML)* | **47.5s** *(59.4s / 38.6s / 44.4s · **1.6× faster**)* | **Yes** (live controls & reactive SVG) |
 
-| 1. Raw HTML (`13,288` tokens · `108.1s`) | 2. `answer-me-with-html` (`6,812` tokens · `109.8s`) | 3. **AMIUI** (`5,212` tokens · `69.5s`) |
+### Visual Comparisons
+
+#### Case 1: Interactive Calculator — *LLM API vs Self-Hosted GPU Monthly Cost*
+
+| 1. Raw HTML | 2. `answer-me-with-html` (static) | 3. **AMIUI** (interactive) |
 | --- | --- | --- |
 | ![Raw HTML Cost Calculator](./docs/assets/compare/cost-raw.png) | ![answer-me-with-html Cost Calculator](./docs/assets/compare/cost-amh.png) | ![AMIUI Cost Calculator](./docs/assets/compare/cost-amiui.png) |
 
-### Case 2: Interactive Step-by-Step Diagram — *HTTP Request Lifecycle*
+#### Case 2: Interactive Step-by-Step Diagram — *HTTP Request Lifecycle*
 
-> *"Build a compact, single-screen **HTTP Request Lifecycle (DNS → TCP → TLS 1.3 → HTTP → Render)** step-by-step interactive diagram with 5 clickable stages, Prev/Next buttons, a dynamic SVG packet-flow diagram highlighting each stage, and key headers/latency notes."*
-
-| Approach | Output Tokens | Elapsed Time | Interactive? |
-| --- | --- | --- | --- |
-| **1. Model writes raw HTML/JS** | 16,316 | 163.9s | Yes |
-| **2. `answer-me-with-html`** | 3,478 | 62.7s | Partial (static Mermaid walkthrough; horizontal diagram clips) |
-| **3. `answer-me-with-intelligent-ui` (AMIUI)** | **14,128** | **156.4s** | **Yes** (per-step dynamic SVG + interactive step bar) |
-
-| 1. Raw HTML (`16,316` tokens · `163.9s`) | 2. `answer-me-with-html` (`3,478` tokens · `62.7s`) | 3. **AMIUI** (`14,128` tokens · `156.4s`) |
+| 1. Raw HTML | 2. `answer-me-with-html` (static Mermaid) | 3. **AMIUI** (interactive SVG) |
 | --- | --- | --- |
 | ![Raw HTML HTTP Lifecycle](./docs/assets/compare/http-raw.png) | ![answer-me-with-html HTTP Lifecycle](./docs/assets/compare/http-amh.png) | ![AMIUI HTTP Lifecycle](./docs/assets/compare/http-amiui.png) |
 
