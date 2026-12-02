@@ -40,13 +40,13 @@ Benchmarked on the `answer-me-with-html/bench` suite (3-topic average, isolated 
 
 | 1. Raw HTML | 2. `answer-me-with-html` (static) | 3. **`answer-me-with-intelligent-ui`** (interactive) |
 | --- | --- | --- |
-| ![Raw HTML Cost Calculator](./docs/assets/compare/cost-raw.png) | ![answer-me-with-html Cost Calculator](./docs/assets/compare/cost-amh.png) | ![AMIUI Cost Calculator](./docs/assets/compare/cost-amiui.png) |
+| ![Raw HTML Cost Calculator](./docs/assets/compare/en/cost-raw.png) | ![answer-me-with-html Cost Calculator](./docs/assets/compare/en/cost-amh.png) | ![AMIUI Cost Calculator](./docs/assets/compare/en/cost-amiui.png) |
 
 #### Case 2: Interactive Step-by-Step Diagram — *HTTP Request Lifecycle*
 
 | 1. Raw HTML | 2. `answer-me-with-html` (static Mermaid) | 3. **`answer-me-with-intelligent-ui`** (interactive SVG) |
 | --- | --- | --- |
-| ![Raw HTML HTTP Lifecycle](./docs/assets/compare/http-raw.png) | ![answer-me-with-html HTTP Lifecycle](./docs/assets/compare/http-amh.png) | ![AMIUI HTTP Lifecycle](./docs/assets/compare/http-amiui.png) |
+| ![Raw HTML HTTP Lifecycle](./docs/assets/compare/en/http-raw.png) | ![answer-me-with-html HTTP Lifecycle](./docs/assets/compare/en/http-amh.png) | ![AMIUI HTTP Lifecycle](./docs/assets/compare/en/http-amiui.png) |
 
 ### Three-Tier Rendering Strategy
 

@@ -12,15 +12,15 @@
 
 | 交互式显存计算器（浅色模式） | 交互式显存计算器（深色模式） |
 | --- | --- |
-| ![LLM KV Cache Calculator Light](./docs/assets/kv-cache-light.png) | ![LLM KV Cache Calculator Dark](./docs/assets/kv-cache-dark.png) |
+| ![LLM KV Cache Calculator Light](./docs/assets/zh/kv-cache-light.png) | ![LLM KV Cache Calculator Dark](./docs/assets/zh/kv-cache-dark.png) |
 
 | 响应式 SVG 可视化（RoPE 旋转） | 多维度算法对比矩阵 |
 | --- | --- |
-| ![RoPE 2D Rotation](./docs/assets/rope-rotation.png) | ![RLHF Comparison](./docs/assets/rlhf-comparison.png) |
+| ![RoPE 2D Rotation](./docs/assets/zh/rope-rotation.png) | ![RLHF Comparison](./docs/assets/zh/rlhf-comparison.png) |
 
 | L2 沙箱物理仿真（薄透镜光路追踪） |
 | --- |
-| ![Thin Lens Ray Optics](./docs/assets/thin-lens-optics.png) |
+| ![Thin Lens Ray Optics](./docs/assets/zh/thin-lens-optics.png) |
 
 ---
 
