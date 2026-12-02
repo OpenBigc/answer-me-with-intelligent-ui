@@ -347,6 +347,18 @@ body {
   background: transparent;
 }
 
+.amiui-math-inline {
+  display: inline-block;
+  vertical-align: baseline;
+  padding: 0 2px;
+}
+
+.amiui-math-block {
+  margin: 12px 0;
+  overflow-x: auto;
+  text-align: center;
+}
+
 @media (max-width: 600px) {
   .amiui-topbar {
     padding: 8px 12px;

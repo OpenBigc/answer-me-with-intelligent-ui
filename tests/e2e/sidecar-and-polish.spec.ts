@@ -83,6 +83,12 @@ test.describe("Phase 1 Polish + Phase 3 Browser Sidecar (E2E)", () => {
       page.getByRole("heading", { name: "缩放点积注意力（中文 + 公式 + 代码）" }),
     ).toBeVisible();
     await expect(page.locator(".katex").first()).toBeVisible();
+    // Both block Math(...) and inline $...$ formulas inside Text/Markdown should render as KaTeX
+    const katexCount = await page.locator(".katex").count();
+    expect(katexCount).toBeGreaterThanOrEqual(6);
+    const bodyText = await page.locator("main").innerText();
+    expect(bodyText).not.toContain("\\sqrt{d_k}");
+    expect(bodyText).not.toContain("\\mathcal{N}");
     await expect(page.getByText("scaled_dot_product_attention")).toBeVisible();
     expect(errors).toEqual([]);
   });

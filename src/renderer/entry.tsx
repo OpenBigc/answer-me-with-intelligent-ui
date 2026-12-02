@@ -3,6 +3,7 @@ import { createRoot } from "react-dom/client";
 import { Renderer, BuiltinActionType } from "@openuidev/react-lang";
 import { ThemeProvider } from "@openuidev/intelligent-ui-library";
 import { amiuiLibrary } from "./amiui-library.js";
+import { InlineMathEnhancer } from "./inline-math.js";
 import "./shell.css";
 
 interface ActionPayload {
@@ -457,15 +458,17 @@ function AmiuiApp({ payload: initialPayload }: { payload: MountPayload }) {
             </div>
             <ThemeProvider mode={mode}>
               <div className="amiui-canvas">
-                <Renderer
-                  key={activeEntryId ?? active.generatedAt ?? "fallback"}
-                  response={`root = Col([Markdown(${JSON.stringify(
-                    active.fallbackMarkdown ||
-                      "### Raw Input\n\n```text\n" + active.code + "\n```",
-                  )})])`}
-                  library={amiuiLibrary}
-                  isStreaming={false}
-                />
+                <InlineMathEnhancer watchKey={activeEntryId ?? active.generatedAt ?? "fallback"}>
+                  <Renderer
+                    key={activeEntryId ?? active.generatedAt ?? "fallback"}
+                    response={`root = Col([Markdown(${JSON.stringify(
+                      active.fallbackMarkdown ||
+                        "### Raw Input\n\n```text\n" + active.code + "\n```",
+                    )})])`}
+                    library={amiuiLibrary}
+                    isStreaming={false}
+                  />
+                </InlineMathEnhancer>
               </div>
             </ThemeProvider>
           </section>
@@ -488,20 +491,22 @@ function AmiuiApp({ payload: initialPayload }: { payload: MountPayload }) {
             >
               <ThemeProvider mode={mode}>
                 <div className="amiui-canvas">
-                  <Renderer
-                    response={active.code}
-                    library={amiuiLibrary}
-                    isStreaming={false}
-                    onAction={handleAction as never}
-                    onParseResult={(result) => {
-                      const errors = result?.meta?.errors ?? [];
-                      setParseErrors(
-                        errors.map((e) =>
-                          e.statementId ? `[${e.statementId}] ${e.message}` : e.message,
-                        ),
-                      );
-                    }}
-                  />
+                  <InlineMathEnhancer watchKey={`${activeEntryId ?? active.generatedAt ?? "openui"}:${active.code.length}`}>
+                    <Renderer
+                      response={active.code}
+                      library={amiuiLibrary}
+                      isStreaming={false}
+                      onAction={handleAction as never}
+                      onParseResult={(result) => {
+                        const errors = result?.meta?.errors ?? [];
+                        setParseErrors(
+                          errors.map((e) =>
+                            e.statementId ? `[${e.statementId}] ${e.message}` : e.message,
+                          ),
+                        );
+                      }}
+                    />
+                  </InlineMathEnhancer>
                 </div>
               </ThemeProvider>
             </RendererErrorBoundary>
