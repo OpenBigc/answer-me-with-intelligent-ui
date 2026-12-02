@@ -4,13 +4,11 @@
 
 [English README](./README.md)
 
-**Answer Me With Intelligent UI** 是一套跨 Agent 的 **Agent Skill + 本地 CLI 工具（`amiui`）**。它让任意命令行 / IDE Agent（Claude Code、Codex、OpenCode、Cursor、Gemini CLI、Pi 等）在回答复杂问题时，不再受限于纯文本终端，也不必手写冗长易错的 HTML/CSS/JS 或额外调用一次 LLM，而是直接输出简洁的 **OpenUI Lang**，并在本地一键渲染为**可交互、100% 离线、无外部 CDN 依赖**的 Intelligent UI 页面。
+**Answer Me With Intelligent UI** 是一套跨 Agent 的 **Agent Skill + 本地 CLI 工具（`amiui`）**。它让任意命令行 / IDE Agent（Claude Code、Codex、OpenCode、Cursor、Gemini CLI、Pi 等）在回答复杂问题时，不再受限于纯文本终端，也不必手写冗长易错的 HTML/CSS/JS 或额外调用一次 LLM，而是直接输出简洁的 **OpenUI Lang**，并在本地一键渲染为**可交互的 Intelligent UI 页面**。
 
 ---
 
-## 真实渲染效果截图
-
-*以下截图全部截取自 100% 离线渲染的真实页面（已拦截所有外部网络请求）。*
+## 效果截图
 
 | 交互式显存计算器（浅色模式） | 交互式显存计算器（深色模式） |
 | --- | --- |
@@ -28,11 +26,11 @@
 
 ## 为什么选择 AMIUI？
 
-| 方案 | Token 消耗 | 视觉一致性 | 交互能力 | 离线可用 | 额外 LLM 调用 |
-| --- | --- | --- | --- | --- | --- |
-| 终端纯 Markdown | 最低 | 纯文本 | 无 | 是 | 无 |
-| 让 Agent 手写 HTML/JS | 高且易出错 | 风格不统一 | 需手写 JS | 常依赖外链 CDN | 无 |
-| **AMIUI（OpenUI Lang + 离线渲染器）** | **紧凑 DSL** | **统一设计系统** | **滑块、图表、公式、SVG、表单联动** | **100% 离线无外链** | **无** |
+| 方案 | Token 消耗 | 视觉一致性 | 交互能力 | 额外 LLM 调用 |
+| --- | --- | --- | --- | --- |
+| 终端纯 Markdown | 最低 | 纯文本 | 无 | 无 |
+| 让 Agent 手写 HTML/JS | 高且易出错 | 风格不统一 | 需手写 JS | 无 |
+| **AMIUI（OpenUI Lang + 本地渲染器）** | **紧凑 DSL** | **统一设计系统** | **滑块、图表、公式、SVG、表单联动** | **无** |
 
 ### 三层渲染策略
 
@@ -160,16 +158,7 @@ amiui doctor                       检查 Node.js、组件库、离线渲染包�
 - [`examples/algorithms/transformer-architecture.openui`](./examples/algorithms/transformer-architecture.openui) — Decoder-only Transformer 架构 SVG 示意图与分阶段交互说明
 - [`examples/algorithms/rope-rotation.openui`](./examples/algorithms/rope-rotation.openui) — RoPE 旋转位置编码二维向量旋转交互演示
 - [`examples/algorithms/attention-zh.openui`](./examples/algorithms/attention-zh.openui) — 中文 + KaTeX 公式 + Python 代码 + 交互式复杂度计算示例
-- [`examples/simulations/thin-lens-optics.openui`](./examples/simulations/thin-lens-optics.openui) — **L2 沙箱 `HtmlView`** 薄透镜光路交互仿真（HTML5 Canvas + 鼠标拖拽 + 严格离线隔离）
-
----
-
-## 安全与离线保障
-
-- **100% 离线运行**：React 运行时、`@openuidev/intelligent-ui-library`、Recharts、Lucide 图标与 KaTeX 字体/样式全部内联打包，不含任何外部 `<script>` 或 `<link>` CDN 标签。
-- **严格 CSP 策略**：每次渲染生成随机加密 nonce（`script-src 'nonce-...'`），并对内嵌 JSON 进行安全转义（`\u003c`）。
-- **零遥测 / 无本地越权**：生成页面不读取本地文件、不执行系统命令、不上报任何数据。
-- **一键导出分享**：无论独立页面还是 Browser Sidecar 模式，顶栏都提供 `Export HTML` 按钮，一键下载干净的单文件离线 `.html` 副本方便分享。
+- [`examples/simulations/thin-lens-optics.openui`](./examples/simulations/thin-lens-optics.openui) — **L2 `HtmlView`** 薄透镜光路交互仿真（HTML5 Canvas + 鼠标拖拽）
 
 ---
 
@@ -177,9 +166,9 @@ amiui doctor                       检查 Node.js、组件库、离线渲染包�
 
 ```bash
 pnpm run typecheck   # TypeScript 类型检查
-pnpm run build       # 构建离线渲染器、独立 CLI 与 Skill 脚本
-pnpm run test        # Vitest 单元测试（解析器、KV Cache 公式、CLI 与 CSP）
-pnpm run test:e2e    # Playwright 离线端到端测试（强制拦截所有外网请求）
+pnpm run build       # 构建渲染器、独立 CLI 与 Skill 脚本
+pnpm run test        # Vitest 单元测试
+pnpm run test:e2e    # Playwright 端到端测试
 ```
 
 ---

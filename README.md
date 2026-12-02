@@ -4,13 +4,11 @@
 
 [中文文档](./README.zh-CN.md)
 
-**Answer Me With Intelligent UI** is a cross-agent **Agent Skill + local CLI (`amiui`)** that lets any coding agent (Claude Code, Codex, OpenCode, Cursor, Gemini CLI, Pi, etc.) answer complex questions with **interactive, offline-ready Intelligent UI**—calculators, interactive charts, math + Markdown explanations, comparison matrices, and reactive SVG diagrams—without hand-writing boilerplate HTML/CSS/JS or making a second LLM call.
+**Answer Me With Intelligent UI** is a cross-agent **Agent Skill + local CLI (`amiui`)** that lets any coding agent (Claude Code, Codex, OpenCode, Cursor, Gemini CLI, Pi, etc.) answer complex questions with **interactive Intelligent UI**—calculators, interactive charts, math + Markdown explanations, comparison matrices, and reactive SVG diagrams—without hand-writing boilerplate HTML/CSS/JS or making a second LLM call.
 
 ---
 
-## Real Rendered Screenshots
-
-*All screenshots below were captured from 100% offline rendered pages with external network requests blocked.*
+## Screenshots
 
 | Interactive Calculator (Light) | Interactive Calculator (Dark) |
 | --- | --- |
@@ -28,11 +26,11 @@
 
 ## Why AMIUI?
 
-| Approach | Token Cost | Visual Quality | Interactivity | Works Offline | Extra LLM Call |
-| --- | --- | --- | --- | --- | --- |
-| Plain Markdown in TUI | Lowest | Text-only | None | Yes | No |
-| Hand-written HTML/JS | High & fragile | Inconsistent | Custom | Often CDN-dependent | No |
-| **AMIUI (OpenUI Lang + Offline Renderer)** | **Compact DSL** | **Unified design system** | **Reactive sliders, tabs, charts, SVG, forms** | **100% offline, zero CDN** | **No** |
+| Approach | Token Cost | Visual Quality | Interactivity | Extra LLM Call |
+| --- | --- | --- | --- | --- |
+| Plain Markdown in TUI | Lowest | Text-only | None | No |
+| Hand-written HTML/JS | High & fragile | Inconsistent | Custom | No |
+| **AMIUI (OpenUI Lang + Local Renderer)** | **Compact DSL** | **Unified design system** | **Reactive sliders, tabs, charts, SVG, forms** | **No** |
 
 ### Three-Tier Rendering Strategy
 
@@ -160,16 +158,7 @@ Render options:
 - [`examples/algorithms/transformer-architecture.openui`](./examples/algorithms/transformer-architecture.openui) — Decoder-only Transformer SVG architecture diagram with interactive stage breakdown & KaTeX attention formula
 - [`examples/algorithms/rope-rotation.openui`](./examples/algorithms/rope-rotation.openui) — Interactive RoPE 2D vector rotation diagram driven by Token Position & Frequency sliders
 - [`examples/algorithms/attention-zh.openui`](./examples/algorithms/attention-zh.openui) — Chinese + KaTeX math + Python code + interactive complexity calculator
-- [`examples/simulations/thin-lens-optics.openui`](./examples/simulations/thin-lens-optics.openui) — **L2 Sandboxed `HtmlView`** interactive Thin Lens ray-tracing physics simulation (HTML5 Canvas, pointer dragging, zero network access)
-
----
-
-## Security & Offline Guarantee
-
-- **100% Offline**: All React runtime, `@openuidev/intelligent-ui-library`, Recharts, Lucide icons, and KaTeX fonts/CSS are bundled inline—zero external `<script>` or `<link>` CDN tags.
-- **Strict CSP**: Every generated HTML page uses a per-render cryptographic nonce (`script-src 'nonce-...'`) and safe JSON escaping (`\u003c`).
-- **No Telemetry / No Shell Execution**: Generated pages never read local files, execute shell commands, or send analytics.
-- **One-Click Shareable Export**: Both standalone pages and Browser Sidecar views include an `Export HTML` button to download a clean, self-contained offline `.html` copy.
+- [`examples/simulations/thin-lens-optics.openui`](./examples/simulations/thin-lens-optics.openui) — **L2 `HtmlView`** interactive Thin Lens ray-tracing physics simulation (HTML5 Canvas with pointer dragging)
 
 ---
 
@@ -177,9 +166,9 @@ Render options:
 
 ```bash
 pnpm run typecheck   # TypeScript check
-pnpm run build       # Build offline renderer + standalone CLI + Skill script
-pnpm run test        # Vitest unit tests (parser, KV cache math, CLI & CSP)
-pnpm run test:e2e    # Playwright offline E2E tests (all external network blocked)
+pnpm run build       # Build renderer + standalone CLI + Skill script
+pnpm run test        # Vitest unit tests
+pnpm run test:e2e    # Playwright end-to-end tests
 ```
 
 ---
