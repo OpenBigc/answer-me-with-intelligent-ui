@@ -41,12 +41,75 @@ function renderTexSpan(tex: string, displayMode: boolean): HTMLElement {
   return host;
 }
 
+function countUnescapedDollars(text: string): number {
+  let count = 0;
+  for (let i = 0; i < text.length; i++) {
+    if (text[i] === "$" && (i === 0 || text[i - 1] !== "\\")) {
+      count++;
+    }
+  }
+  return count;
+}
+
+/**
+ * Markdown parsers often consume LaTeX subscript underscores (`_`) inside `$...$`
+ * as `<em>...</em>` emphasis tags (e.g. `$m\theta_i$ ... $(m-n)\theta_i$` or
+ * `$(R_m q)^T (R_n k)$`), splitting the `$...$` across DOM nodes.
+ * Walk each container's direct children tracking open-`$` parity; whenever an
+ * `<em>` is encountered while inside an unclosed `$...$` span, restore its
+ * surrounding `_` delimiters and normalize adjacent text nodes.
+ */
+function healMarkdownItalicsInsideMath(root: HTMLElement): void {
+  const candidates = new Set<HTMLElement>();
+  const ems = root.querySelectorAll("em");
+  for (const em of ems) {
+    const parent = em.parentElement;
+    if (!parent || shouldSkipElement(parent)) continue;
+    if (parent.textContent && parent.textContent.includes("$")) {
+      candidates.add(parent);
+    }
+  }
+
+  for (const parent of candidates) {
+    let inMath = false;
+    let mutated = false;
+    const children = Array.from(parent.childNodes);
+
+    for (const child of children) {
+      if (child.nodeType === Node.TEXT_NODE) {
+        const val = child.nodeValue ?? "";
+        if (countUnescapedDollars(val) % 2 === 1) {
+          inMath = !inMath;
+        }
+      } else if (child.nodeType === Node.ELEMENT_NODE) {
+        const el = child as HTMLElement;
+        if (el.tagName === "EM" && inMath) {
+          const restored = `_${el.textContent ?? ""}_`;
+          if (countUnescapedDollars(restored) % 2 === 1) {
+            inMath = !inMath;
+          }
+          parent.replaceChild(document.createTextNode(restored), el);
+          mutated = true;
+        } else if (el.textContent && countUnescapedDollars(el.textContent) % 2 === 1) {
+          inMath = !inMath;
+        }
+      }
+    }
+
+    if (mutated) {
+      parent.normalize();
+    }
+  }
+}
+
 /**
  * Hydrates inline `$...$` and block `$$...$$` LaTeX expressions inside prose
  * text nodes (e.g. `Text(...)` and `Markdown(...)`) using bundled offline KaTeX,
  * while skipping `<code>`, `<pre>`, `<svg>`, and already-rendered `.katex` trees.
  */
 export function renderInlineMathInElement(root: HTMLElement): void {
+  healMarkdownItalicsInsideMath(root);
+
   const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
   const targets: Text[] = [];
 
