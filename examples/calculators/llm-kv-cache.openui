@@ -86,10 +86,6 @@ breakdownChart = Card([
 
 notes = Markdown("### Key Takeaways\n- At **300K context** in BF16, KV cache (~41.2 GB) exceeds the 9B model weights (~16.8 GB) by more than **2.4×**.\n- Switching KV cache from **BF16 → FP8** immediately halves KV memory, often fitting a single 48 GB or 80 GB GPU.\n- GQA (`KV Heads`) scales KV cache linearly: halving `KV Heads` cuts KV VRAM by 50%.")
 
-followup = Form([
-  Button("Add Tensor Parallelism & Throughput analysis", @ToAssistant("Extend this " + $paramsB + "B / " + $seqK + "K context VRAM calculator with Tensor Parallelism and tokens/sec bandwidth estimation."), "outline", "primary")
-])
-
 root = Col([
   Title("LLM Inference VRAM & KV Cache Calculator", "xl"),
   intro,
@@ -97,6 +93,5 @@ root = Col([
   controls,
   metrics,
   breakdownChart,
-  notes,
-  followup
+  notes
 ])

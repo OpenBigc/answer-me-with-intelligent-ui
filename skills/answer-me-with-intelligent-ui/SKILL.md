@@ -58,7 +58,7 @@ For detailed routing heuristics and trigger modes (`Smart`, `Always-on`, `Manual
 
 - **Information completeness**: Terminal reply must stand on its own; the browser page enhances comprehension and interactivity.
 - **No fake numbers**: Never fabricate benchmark or experimental metrics. Label illustrative curves or hypothetical scenarios explicitly.
-- **No dead controls**: Every `Slider`, `Input`, `Select`, or `SegmentedControl` must visibly update the UI or submit a `Form` action.
+- **No dead controls**: Every `Slider`, `Input`, `Select`, or `SegmentedControl` must visibly update the UI via `$state`. Do not emit `@ToAssistant(...)` submit buttons — keep interactions self-contained on the page.
 - **No `eval` or external CDN assumptions**: Rely on OpenUI Lang's native `$state` + `@functions` for client-side math and reactivity. Generated HTML must work 100% offline.
 - **No delegation leak**: Only invoke this skill when responding directly to the user, not inside internal sub-agent planning steps.
 
@@ -67,5 +67,5 @@ For detailed routing heuristics and trigger modes (`Smart`, `Always-on`, `Manual
 - `references/ui-policy.md` — Detailed L0/L1/L2 decision matrix and trigger modes (`Smart` / `Always-on` / `Manual`).
 - `references/components.md` — OpenUI Lang syntax rules, component signatures, and `@functions`.
 - `references/design-guidelines.md` — Intelligent UI visual design principles and anti-patterns.
-- `references/interaction.md` — Client-side reactive state (`$var`), reactive `Svg`, and Agent-side follow-up prompts (`@ToAssistant`).
+- `references/interaction.md` — Client-side reactive state (`$var`), reactive `Svg`, and L2 sandboxed `HtmlView`.
 - `references/examples.md` — Verified OpenUI Lang patterns (calculators, comparisons, charts, reactive diagrams).

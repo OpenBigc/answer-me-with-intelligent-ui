@@ -1,6 +1,5 @@
 $view = "all"
 $selectedAlgo = "GRPO"
-$focus = "training stability & memory footprint"
 
 intro = Text("A structured comparison of **PPO**, **GRPO**, **DAPO**, and **GSPO** for LLM reinforcement learning post-training (RLHF / RLVR).")
 
@@ -51,18 +50,25 @@ formulaNote = Card([
   Caption("DAPO builds on this by decoupling upper/lower clip thresholds (Clip-Higher) and dropping prompts whose group rewards have zero variance; GSPO shifts the importance ratio from token-level to sequence-level.")
 ], "soft", 2, 4)
 
-followup = Card([
-  Title("Continue Exploring", "md"),
-  Form([
-    RadioGroup($selectedAlgo, [
-      { value: "PPO", label: "PPO", description: "Classic actor-critic baseline" },
-      { value: "GRPO", label: "GRPO", description: "Critic-free group relative baseline" },
-      { value: "DAPO", label: "DAPO", description: "Clip-Higher & dynamic sampling" },
-      { value: "GSPO", label: "GSPO", description: "Sequence-level importance clipping" }
-    ], "Select an algorithm for a deep dive", "cards"),
-    Input($focus, "What aspect should we analyze next?", "text"),
-    Button("Generate follow-up prompt", @ToAssistant("Deep-dive into " + $selectedAlgo + " focusing on " + $focus), "solid", "primary")
-  ])
+algoDetail = Card([
+  Title("Quick Spotlight", "md"),
+  RadioGroup($selectedAlgo, [
+    { value: "PPO", label: "PPO", description: "Classic actor-critic baseline" },
+    { value: "GRPO", label: "GRPO", description: "Critic-free group relative baseline" },
+    { value: "DAPO", label: "DAPO", description: "Clip-Higher & dynamic sampling" },
+    { value: "GSPO", label: "GSPO", description: "Sequence-level importance clipping" }
+  ], "Inspect an algorithm", "cards"),
+  Text(
+    $selectedAlgo == "PPO"
+      ? "PPO pairs a policy with a learned critic using GAE. It is general-purpose and stable on dense rewards, but doubles actor memory and critic tuning overhead."
+      : ($selectedAlgo == "GRPO"
+          ? "GRPO drops the critic network and normalizes rewards across a sampled group of G responses per prompt, cutting VRAM sharply on verifiable math/code tasks."
+          : ($selectedAlgo == "DAPO"
+              ? "DAPO decouples upper/lower clip ratios (Clip-Higher) to preserve exploration entropy, drops zero-variance prompt groups, and uses token-level loss normalization."
+              : "GSPO replaces token-level importance ratios with sequence-level ratios, stabilizing MoE and long-CoT updates when expert routing shifts.")),
+    "sm",
+    "muted"
+  )
 ], "outline", 3, 4)
 
 root = Col([
@@ -71,5 +77,5 @@ root = Col([
   filterBar,
   activeTable,
   formulaNote,
-  followup
+  algoDetail
 ])

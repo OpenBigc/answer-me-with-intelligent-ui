@@ -174,8 +174,7 @@ body {
 }
 
 .amiui-fallback-pre,
-.amiui-source-code,
-.amiui-followup-text {
+.amiui-source-code {
   margin: 8px 0 0;
   padding: 12px;
   border-radius: 8px;
@@ -202,40 +201,6 @@ body {
   color: var(--amiui-muted);
   text-transform: uppercase;
   letter-spacing: 0.05em;
-}
-
-.amiui-followup-bar {
-  position: fixed;
-  left: 50%;
-  bottom: 16px;
-  transform: translateX(-50%);
-  width: min(760px, calc(100vw - 24px));
-  padding: 14px 16px;
-  border-radius: 14px;
-  background: var(--amiui-surface-elevated);
-  border: 1px solid var(--amiui-border);
-  box-shadow: var(--amiui-shadow);
-  z-index: 40;
-}
-
-.amiui-followup-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  font-size: 13px;
-  font-weight: 600;
-}
-
-.amiui-followup-actions {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.amiui-followup-text {
-  max-height: 180px;
-  overflow-y: auto;
 }
 
 .amiui-link-btn {

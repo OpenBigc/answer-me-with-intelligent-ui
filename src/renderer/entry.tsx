@@ -56,30 +56,6 @@ function resolveInitialTheme(preference: "auto" | "light" | "dark" = "auto"): "l
   return "light";
 }
 
-function formatFollowUpPrompt(event: ActionPayload): string {
-  const lines: string[] = [];
-  const label = event.humanFriendlyMessage?.trim() || "Follow up on Intelligent UI selection";
-  lines.push(label);
-
-  if (event.params && Object.keys(event.params).length > 0) {
-    lines.push("");
-    lines.push("Action parameters:");
-    lines.push("```json");
-    lines.push(JSON.stringify(event.params, null, 2));
-    lines.push("```");
-  }
-
-  if (event.formState && Object.keys(event.formState).length > 0) {
-    lines.push("");
-    lines.push("Selected UI state:");
-    lines.push("```json");
-    lines.push(JSON.stringify(event.formState, null, 2));
-    lines.push("```");
-  }
-
-  return lines.join("\n");
-}
-
 class RendererErrorBoundary extends React.Component<
   { fallback?: string; children: React.ReactNode },
   { error: Error | null }
@@ -114,8 +90,6 @@ function AmiuiApp({ payload: initialPayload }: { payload: MountPayload }) {
   const [mode, setMode] = useState<"light" | "dark">(() =>
     resolveInitialTheme(initialPayload.theme),
   );
-  const [followUp, setFollowUp] = useState<string | null>(null);
-  const [copied, setCopied] = useState(false);
   const [parseErrors, setParseErrors] = useState<string[]>([]);
   const [showSource, setShowSource] = useState(false);
 
@@ -224,7 +198,6 @@ function AmiuiApp({ payload: initialPayload }: { payload: MountPayload }) {
           });
           setActiveEntryId(e.id);
           setParseErrors([]);
-          setFollowUp(null);
           document.title = `${e.title} — AMIUI`;
           refreshSidecarMeta(session);
         }
@@ -300,32 +273,7 @@ function AmiuiApp({ payload: initialPayload }: { payload: MountPayload }) {
       }
       return;
     }
-    const prompt = formatFollowUpPrompt(event);
-    setFollowUp(prompt);
-    setCopied(false);
   }, []);
-
-  const copyFollowUp = useCallback(async () => {
-    if (!followUp) return;
-    try {
-      if (navigator.clipboard?.writeText) {
-        await navigator.clipboard.writeText(followUp);
-      } else {
-        const area = document.createElement("textarea");
-        area.value = followUp;
-        area.style.position = "fixed";
-        area.style.opacity = "0";
-        document.body.appendChild(area);
-        area.select();
-        document.execCommand("copy");
-        document.body.removeChild(area);
-      }
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-    } catch {
-      setCopied(false);
-    }
-  }, [followUp]);
 
   const exportStandaloneHtml = useCallback(() => {
     try {
@@ -577,28 +525,6 @@ function AmiuiApp({ payload: initialPayload }: { payload: MountPayload }) {
           </section>
         ) : null}
       </main>
-
-      {followUp ? (
-        <aside className="amiui-followup-bar" role="region" aria-label="Follow-up prompt for agent">
-          <div className="amiui-followup-header">
-            <span>Follow-up prompt for your coding agent</span>
-            <div className="amiui-followup-actions">
-              <button type="button" className="amiui-primary-btn" onClick={copyFollowUp}>
-                {copied ? "Copied!" : "Copy Prompt"}
-              </button>
-              <button
-                type="button"
-                className="amiui-icon-btn"
-                onClick={() => setFollowUp(null)}
-                aria-label="Dismiss follow-up prompt"
-              >
-                Close
-              </button>
-            </div>
-          </div>
-          <pre className="amiui-followup-text">{followUp}</pre>
-        </aside>
-      ) : null}
     </div>
   );
 }

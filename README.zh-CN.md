@@ -152,8 +152,8 @@ amiui doctor                       检查 Node.js、组件库、离线渲染包�
 
 ## 内置示例
 
-- [`examples/calculators/llm-kv-cache.openui`](./examples/calculators/llm-kv-cache.openui) — LLM 9B / 300K KV Cache 显存计算器（支持 BF16 / FP8 / INT4、GQA 头数、GPU 卡数估算、实时柱状图与后续分析按钮）
-- [`examples/comparisons/rlhf-algorithms.openui`](./examples/comparisons/rlhf-algorithms.openui) — PPO / GRPO / DAPO / GSPO 强化学习后训练算法对比（支持多维度切换与后续追问表单）
+- [`examples/calculators/llm-kv-cache.openui`](./examples/calculators/llm-kv-cache.openui) — LLM 9B / 300K KV Cache 显存计算器（支持 BF16 / FP8 / INT4、GQA 头数、GPU 卡数估算与实时柱状图）
+- [`examples/comparisons/rlhf-algorithms.openui`](./examples/comparisons/rlhf-algorithms.openui) — PPO / GRPO / DAPO / GSPO 强化学习后训练算法对比（支持多维度切换与交互式详解卡片）
 - [`examples/charts/bias-variance-tradeoff.openui`](./examples/charts/bias-variance-tradeoff.openui) — 偏差-方差权衡交互式曲线（滑块调节模型复杂度与噪声）
 - [`examples/algorithms/transformer-architecture.openui`](./examples/algorithms/transformer-architecture.openui) — Decoder-only Transformer 架构 SVG 示意图与分阶段交互说明
 - [`examples/algorithms/rope-rotation.openui`](./examples/algorithms/rope-rotation.openui) — RoPE 旋转位置编码二维向量旋转交互演示
@@ -167,7 +167,7 @@ amiui doctor                       检查 Node.js、组件库、离线渲染包�
 - **100% 离线运行**：React 运行时、`@openuidev/intelligent-ui-library`、Recharts、Lucide 图标与 KaTeX 字体/样式全部内联打包，不含任何外部 `<script>` 或 `<link>` CDN 标签。
 - **严格 CSP 策略**：每次渲染生成随机加密 nonce（`script-src 'nonce-...'`），并对内嵌 JSON 进行安全转义（`\u003c`）。
 - **零遥测 / 无本地越权**：生成页面不读取本地文件、不执行系统命令、不上报任何数据。
-- **交互回流**：点击页面中的 `@ToAssistant(...)` 按钮后，会弹出可一键复制的后续 Prompt 栏，方便直接粘贴回任意 Agent 继续对话。
+- **一键导出分享**：无论独立页面还是 Browser Sidecar 模式，顶栏都提供 `Export HTML` 按钮，一键下载干净的单文件离线 `.html` 副本方便分享。
 
 ---
 

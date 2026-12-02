@@ -30,7 +30,7 @@ root = Col([
 ])
 ```
 
-## Pattern 2: Comparison Table + Follow-up Form
+## Pattern 2: Comparison Table + Interactive Spotlight
 
 ```openui-lang
 $pick = "GRPO"
@@ -44,15 +44,23 @@ tbl = Table(
   ]
 )
 
-followup = Form([
-  RadioGroup($pick, ["PPO", "GRPO", "DAPO"], "Pick one to analyze further", "pills"),
-  Button("Deep-dive selection", @ToAssistant("Explain " + $pick + " math and implementation details"), "solid", "primary")
-])
+spotlight = Card([
+  RadioGroup($pick, ["PPO", "GRPO", "DAPO"], "Inspect an algorithm", "pills"),
+  Text(
+    $pick == "PPO"
+      ? "Uses a learned critic with GAE; stable on dense rewards."
+      : ($pick == "GRPO"
+          ? "Critic-free group normalization; cuts VRAM on verifiable tasks."
+          : "Decoupled clip thresholds and dynamic sampling preserve exploration."),
+    "sm",
+    "muted"
+  )
+], "soft")
 
 root = Col([
   Title("RL Policy Optimization Comparison", "xl"),
   tbl,
-  followup
+  spotlight
 ])
 ```
 

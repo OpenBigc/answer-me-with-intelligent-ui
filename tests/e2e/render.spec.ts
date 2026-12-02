@@ -28,7 +28,7 @@ test.describe("AMIUI Standalone Offline Rendering (E2E)", () => {
     rmSync(outDir, { recursive: true, force: true });
   });
 
-  test("Case 4: LLM KV Cache calculator renders offline, updates reactively, and generates follow-up prompt", async ({
+  test("Case 4: LLM KV Cache calculator renders offline, updates reactively, and exports cleanly", async ({
     page,
   }) => {
     // Block all external network requests to guarantee 100% offline rendering
@@ -53,12 +53,6 @@ test.describe("AMIUI Standalone Offline Rendering (E2E)", () => {
     const fp8Options = page.getByText("FP8 (1B)", { exact: true });
     await fp8Options.nth(1).click();
     await expect(page.getByRole("heading", { name: "20.6 GB" })).toBeVisible();
-
-    // Click follow-up action button -> floating follow-up prompt bar appears (Case 9)
-    await page.getByRole("button", { name: "Add Tensor Parallelism & Throughput analysis" }).click();
-    const followUpRegion = page.getByRole("region", { name: "Follow-up prompt for agent" });
-    await expect(followUpRegion).toBeVisible();
-    await expect(followUpRegion).toContainText("Tensor Parallelism");
 
     // Toggle theme
     await page.getByRole("button", { name: "Toggle color theme" }).click();

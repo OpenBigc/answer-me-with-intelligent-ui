@@ -152,8 +152,8 @@ Render options:
 
 ## Bundled Examples
 
-- [`examples/calculators/llm-kv-cache.openui`](./examples/calculators/llm-kv-cache.openui) — Interactive LLM 9B / 300K KV Cache & VRAM calculator (BF16 / FP8 / INT4, GQA heads, GPU count, live bar chart, follow-up prompt button)
-- [`examples/comparisons/rlhf-algorithms.openui`](./examples/comparisons/rlhf-algorithms.openui) — PPO vs GRPO vs DAPO vs GSPO comparison matrix with dimension switcher and follow-up form
+- [`examples/calculators/llm-kv-cache.openui`](./examples/calculators/llm-kv-cache.openui) — Interactive LLM 9B / 300K KV Cache & VRAM calculator (BF16 / FP8 / INT4, GQA heads, GPU count, live bar chart)
+- [`examples/comparisons/rlhf-algorithms.openui`](./examples/comparisons/rlhf-algorithms.openui) — PPO vs GRPO vs DAPO vs GSPO comparison matrix with dimension switcher and interactive spotlight
 - [`examples/charts/bias-variance-tradeoff.openui`](./examples/charts/bias-variance-tradeoff.openui) — Interactive Bias–Variance Tradeoff curves with complexity & noise sliders
 - [`examples/algorithms/transformer-architecture.openui`](./examples/algorithms/transformer-architecture.openui) — Decoder-only Transformer SVG architecture diagram with interactive stage breakdown & KaTeX attention formula
 - [`examples/algorithms/rope-rotation.openui`](./examples/algorithms/rope-rotation.openui) — Interactive RoPE 2D vector rotation diagram driven by Token Position & Frequency sliders
@@ -167,7 +167,7 @@ Render options:
 - **100% Offline**: All React runtime, `@openuidev/intelligent-ui-library`, Recharts, Lucide icons, and KaTeX fonts/CSS are bundled inline—zero external `<script>` or `<link>` CDN tags.
 - **Strict CSP**: Every generated HTML page uses a per-render cryptographic nonce (`script-src 'nonce-...'`) and safe JSON escaping (`\u003c`).
 - **No Telemetry / No Shell Execution**: Generated pages never read local files, execute shell commands, or send analytics.
-- **Interactive Follow-Up**: Clicking `@ToAssistant(...)` actions in the rendered page surfaces a copyable follow-up prompt bar so you can continue the conversation in any agent harness.
+- **One-Click Shareable Export**: Both standalone pages and Browser Sidecar views include an `Export HTML` button to download a clean, self-contained offline `.html` copy.
 
 ---
 
