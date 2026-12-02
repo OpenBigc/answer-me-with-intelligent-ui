@@ -167,18 +167,6 @@ amiui doctor                       检查 Node.js、组件库、离线渲染包�
 
 ---
 
-## 内置示例
-
-- [`examples/calculators/llm-kv-cache.openui`](./examples/calculators/llm-kv-cache.openui) — LLM 9B / 300K KV Cache 显存计算器（支持 BF16 / FP8 / INT4、GQA 头数、GPU 卡数估算与实时柱状图）
-- [`examples/comparisons/rlhf-algorithms.openui`](./examples/comparisons/rlhf-algorithms.openui) — PPO / GRPO / DAPO / GSPO 强化学习后训练算法对比（支持多维度切换与交互式详解卡片）
-- [`examples/charts/bias-variance-tradeoff.openui`](./examples/charts/bias-variance-tradeoff.openui) — 偏差-方差权衡交互式曲线（滑块调节模型复杂度与噪声）
-- [`examples/algorithms/transformer-architecture.openui`](./examples/algorithms/transformer-architecture.openui) — Decoder-only Transformer 架构 SVG 示意图与分阶段交互说明
-- [`examples/algorithms/rope-rotation.openui`](./examples/algorithms/rope-rotation.openui) — RoPE 旋转位置编码二维向量旋转交互演示
-- [`examples/algorithms/attention-zh.openui`](./examples/algorithms/attention-zh.openui) — 中文 + KaTeX 公式 + Python 代码 + 交互式复杂度计算示例
-- [`examples/simulations/thin-lens-optics.openui`](./examples/simulations/thin-lens-optics.openui) — **L2 `HtmlView`** 薄透镜光路交互仿真（HTML5 Canvas + 鼠标拖拽）
-
----
-
 ## 开发与测试
 
 ```bash

@@ -167,18 +167,6 @@ Render options:
 
 ---
 
-## Bundled Examples
-
-- [`examples/calculators/llm-kv-cache.openui`](./examples/calculators/llm-kv-cache.openui) — Interactive LLM 9B / 300K KV Cache & VRAM calculator (BF16 / FP8 / INT4, GQA heads, GPU count, live bar chart)
-- [`examples/comparisons/rlhf-algorithms.openui`](./examples/comparisons/rlhf-algorithms.openui) — PPO vs GRPO vs DAPO vs GSPO comparison matrix with dimension switcher and interactive spotlight
-- [`examples/charts/bias-variance-tradeoff.openui`](./examples/charts/bias-variance-tradeoff.openui) — Interactive Bias–Variance Tradeoff curves with complexity & noise sliders
-- [`examples/algorithms/transformer-architecture.openui`](./examples/algorithms/transformer-architecture.openui) — Decoder-only Transformer SVG architecture diagram with interactive stage breakdown & KaTeX attention formula
-- [`examples/algorithms/rope-rotation.openui`](./examples/algorithms/rope-rotation.openui) — Interactive RoPE 2D vector rotation diagram driven by Token Position & Frequency sliders
-- [`examples/algorithms/attention-zh.openui`](./examples/algorithms/attention-zh.openui) — Chinese + KaTeX math + Python code + interactive complexity calculator
-- [`examples/simulations/thin-lens-optics.openui`](./examples/simulations/thin-lens-optics.openui) — **L2 `HtmlView`** interactive Thin Lens ray-tracing physics simulation (HTML5 Canvas with pointer dragging)
-
----
-
 ## Development & Testing
 
 ```bash
