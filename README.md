@@ -24,27 +24,27 @@
 
 ---
 
-## Why AMIUI?
+## Why Answer Me With Intelligent UI?
 
 Benchmarked on the `answer-me-with-html/bench` suite (3-topic average, isolated runs; reproducible via `node bench/run.mjs`):
 
-| Approach | Output Tokens | Elapsed Time | Interactive? |
-| --- | --- | --- | --- |
-| **Raw HTML/JS** | 4,638 | 77.9s | Yes |
-| **`answer-me-with-html`** | 893 | 25.4s | No |
-| **AMIUI** | **1,790** (**2.6× fewer** than raw HTML) | **47.5s** (**1.6× faster**) | **Yes** |
+| Approach | Output Tokens | Elapsed Time | Interactive? | Consistent Design? |
+| --- | --- | --- | --- | --- |
+| **Raw HTML/JS** | 4,638 | 77.9s | Yes | No |
+| **`answer-me-with-html`** | 893 | 25.4s | No | Yes |
+| **`answer-me-with-intelligent-ui`** | **1,790** (**2.6× fewer** than raw HTML) | **47.5s** (**1.6× faster**) | **Yes** | **Yes** |
 
 ### Visual Comparisons
 
 #### Case 1: Interactive Calculator — *LLM API vs Self-Hosted GPU Monthly Cost*
 
-| 1. Raw HTML | 2. `answer-me-with-html` (static) | 3. **AMIUI** (interactive) |
+| 1. Raw HTML | 2. `answer-me-with-html` (static) | 3. **`answer-me-with-intelligent-ui`** (interactive) |
 | --- | --- | --- |
 | ![Raw HTML Cost Calculator](./docs/assets/compare/cost-raw.png) | ![answer-me-with-html Cost Calculator](./docs/assets/compare/cost-amh.png) | ![AMIUI Cost Calculator](./docs/assets/compare/cost-amiui.png) |
 
 #### Case 2: Interactive Step-by-Step Diagram — *HTTP Request Lifecycle*
 
-| 1. Raw HTML | 2. `answer-me-with-html` (static Mermaid) | 3. **AMIUI** (interactive SVG) |
+| 1. Raw HTML | 2. `answer-me-with-html` (static Mermaid) | 3. **`answer-me-with-intelligent-ui`** (interactive SVG) |
 | --- | --- | --- |
 | ![Raw HTML HTTP Lifecycle](./docs/assets/compare/http-raw.png) | ![answer-me-with-html HTTP Lifecycle](./docs/assets/compare/http-amh.png) | ![AMIUI HTTP Lifecycle](./docs/assets/compare/http-amiui.png) |
 

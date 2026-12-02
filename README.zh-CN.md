@@ -24,27 +24,27 @@
 
 ---
 
-## 为什么选择 AMIUI？
+## 为什么选择 Answer Me With Intelligent UI？
 
 基于 `answer-me-with-html/bench` 实测均值（隔离环境运行，可用 `node bench/run.mjs` 复现）：
 
-| 方案 | 输出 Token | 耗时 | 可交互？ |
-| --- | --- | --- | --- |
-| **直接手写 HTML/JS** | 4,638 | 77.9s | 是 |
-| **`answer-me-with-html`** | 893 | 25.4s | 否 |
-| **AMIUI** | **1,790**（比手写 HTML 省 **2.6×**） | **47.5s**（快 **1.6×**） | **是** |
+| 方案 | 输出 Token | 耗时 | 可交互？ | 统一设计风格？ |
+| --- | --- | --- | --- | --- |
+| **直接手写 HTML/JS** | 4,638 | 77.9s | 是 | 否 |
+| **`answer-me-with-html`** | 893 | 25.4s | 否 | 是 |
+| **`answer-me-with-intelligent-ui`** | **1,790**（比手写 HTML 省 **2.6×**） | **47.5s**（快 **1.6×**） | **是** | **是** |
 
 ### 效果对比截图
 
 #### 场景 1：交互式计算器 —— *LLM API vs 自建 GPU 推理月度成本*
 
-| 1. 直接手写 HTML | 2. `answer-me-with-html`（静态） | 3. **AMIUI**（可交互） |
+| 1. 直接手写 HTML | 2. `answer-me-with-html`（静态） | 3. **`answer-me-with-intelligent-ui`**（可交互） |
 | --- | --- | --- |
 | ![Raw HTML Cost Calculator](./docs/assets/compare/cost-raw.png) | ![answer-me-with-html Cost Calculator](./docs/assets/compare/cost-amh.png) | ![AMIUI Cost Calculator](./docs/assets/compare/cost-amiui.png) |
 
 #### 场景 2：分步交互图解 —— *HTTP 请求完整生命周期*
 
-| 1. 直接手写 HTML | 2. `answer-me-with-html`（静态 Mermaid） | 3. **AMIUI**（动态交互 SVG） |
+| 1. 直接手写 HTML | 2. `answer-me-with-html`（静态 Mermaid） | 3. **`answer-me-with-intelligent-ui`**（动态交互 SVG） |
 | --- | --- | --- |
 | ![Raw HTML HTTP Lifecycle](./docs/assets/compare/http-raw.png) | ![answer-me-with-html HTTP Lifecycle](./docs/assets/compare/http-amh.png) | ![AMIUI HTTP Lifecycle](./docs/assets/compare/http-amiui.png) |
 
