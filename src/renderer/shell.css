@@ -1,0 +1,249 @@
+:root,
+:root[data-theme="light"] {
+  --amiui-bg: #ffffff;
+  --amiui-surface: #f7f7f8;
+  --amiui-surface-elevated: #ffffff;
+  --amiui-ink: #0d0d0d;
+  --amiui-muted: #5c5c66;
+  --amiui-border: rgba(13, 13, 13, 0.1);
+  --amiui-accent: #0d0d0d;
+  --amiui-on-accent: #ffffff;
+  --amiui-danger-bg: #fff1f0;
+  --amiui-danger-border: rgba(193, 50, 44, 0.28);
+  --amiui-danger-ink: #b42318;
+  --amiui-shadow: 0 8px 28px rgba(0, 0, 0, 0.08);
+}
+
+:root[data-theme="dark"] {
+  --amiui-bg: #141416;
+  --amiui-surface: #1c1c20;
+  --amiui-surface-elevated: #222227;
+  --amiui-ink: #f3f3f5;
+  --amiui-muted: #a1a1aa;
+  --amiui-border: rgba(255, 255, 255, 0.11);
+  --amiui-accent: #f3f3f5;
+  --amiui-on-accent: #141416;
+  --amiui-danger-bg: #2f1717;
+  --amiui-danger-border: rgba(255, 125, 116, 0.35);
+  --amiui-danger-ink: #ff9c95;
+  --amiui-shadow: 0 12px 32px rgba(0, 0, 0, 0.42);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background: var(--amiui-bg);
+  color: var(--amiui-ink);
+  font-family:
+    -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB",
+    "Microsoft YaHei", Roboto, Helvetica, Arial, sans-serif;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+.amiui-shell {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.amiui-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 20px;
+  background: color-mix(in srgb, var(--amiui-bg) 88%, transparent);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--amiui-border);
+}
+
+.amiui-topbar-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.amiui-brand {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: var(--amiui-surface);
+  border: 1px solid var(--amiui-border);
+  color: var(--amiui-muted);
+  flex-shrink: 0;
+}
+
+.amiui-doc-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--amiui-ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.amiui-topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.amiui-icon-btn,
+.amiui-primary-btn {
+  appearance: none;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1;
+  padding: 7px 11px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background-color 120ms ease, border-color 120ms ease, opacity 120ms ease;
+}
+
+.amiui-icon-btn {
+  background: var(--amiui-surface);
+  color: var(--amiui-ink);
+  border: 1px solid var(--amiui-border);
+}
+
+.amiui-icon-btn:hover {
+  opacity: 0.85;
+}
+
+.amiui-primary-btn {
+  background: var(--amiui-accent);
+  color: var(--amiui-on-accent);
+  border: 1px solid transparent;
+}
+
+.amiui-primary-btn:hover {
+  opacity: 0.9;
+}
+
+.amiui-main {
+  width: 100%;
+  max-width: 880px;
+  margin: 0 auto;
+  padding: 28px 20px 96px;
+  flex: 1;
+}
+
+.amiui-canvas {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.amiui-error-card {
+  margin-bottom: 20px;
+  padding: 14px 16px;
+  border-radius: 10px;
+  background: var(--amiui-danger-bg);
+  border: 1px solid var(--amiui-danger-border);
+  color: var(--amiui-danger-ink);
+  font-size: 13px;
+}
+
+.amiui-error-title {
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+
+.amiui-error-message {
+  margin: 0 0 8px;
+}
+
+.amiui-error-list {
+  margin: 0;
+  padding-left: 18px;
+}
+
+.amiui-fallback-pre,
+.amiui-source-code,
+.amiui-followup-text {
+  margin: 8px 0 0;
+  padding: 12px;
+  border-radius: 8px;
+  background: var(--amiui-surface);
+  border: 1px solid var(--amiui-border);
+  color: var(--amiui-ink);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12px;
+  line-height: 1.5;
+  overflow-x: auto;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.amiui-source-panel {
+  margin-top: 28px;
+  padding-top: 16px;
+  border-top: 1px solid var(--amiui-border);
+}
+
+.amiui-source-header {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--amiui-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.amiui-followup-bar {
+  position: fixed;
+  left: 50%;
+  bottom: 16px;
+  transform: translateX(-50%);
+  width: min(760px, calc(100vw - 24px));
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: var(--amiui-surface-elevated);
+  border: 1px solid var(--amiui-border);
+  box-shadow: var(--amiui-shadow);
+  z-index: 40;
+}
+
+.amiui-followup-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.amiui-followup-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.amiui-followup-text {
+  max-height: 180px;
+  overflow-y: auto;
+}
+
+@media (max-width: 600px) {
+  .amiui-topbar {
+    padding: 8px 12px;
+  }
+
+  .amiui-main {
+    padding: 18px 12px 96px;
+  }
+}

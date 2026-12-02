@@ -1,0 +1,102 @@
+$paramsB = 9
+$seqK = 300
+$batch = 1
+$layers = 36
+$kvHeads = 8
+$headDim = 128
+$weightDtype = "bf16"
+$kvDtype = "bf16"
+$gpuVram = 80
+
+weightBytes = $weightDtype == "bf16" ? 2 : ($weightDtype == "fp8" ? 1 : 0.5)
+kvBytes = $kvDtype == "bf16" ? 2 : ($kvDtype == "fp8" ? 1 : 0.5)
+
+weightsGB = @Round($paramsB * 1000000000 * weightBytes / 1073741824, 2)
+kvCacheGB = @Round(2 * $layers * $kvHeads * $headDim * ($seqK * 1000) * $batch * kvBytes / 1073741824, 2)
+overheadGB = @Round((weightsGB + kvCacheGB) * 0.1 + 1.2, 2)
+totalGB = @Round(weightsGB + kvCacheGB + overheadGB, 2)
+gpusNeeded = @Ceil(totalGB / $gpuVram)
+
+intro = Text("Estimate GPU VRAM for long-context LLM inference. Default settings model a **9B GQA transformer** (36 layers, 8 KV heads, 128 head dim) at **300K context**.")
+
+formula = Math("\\text{KV Cache (Bytes)} = 2 \\times L \\times H_{kv} \\times D_h \\times S \\times B \\times b_{kv}")
+
+controls = Card([
+  Title("Model & Inference Parameters", "md"),
+  Grid([
+    Col([
+      Slider($seqK, 4, 300, 4, "Context Length", "K"),
+      Slider($batch, 1, 16, 1, "Batch Size"),
+      Slider($paramsB, 1, 70, 1, "Model Size", "B")
+    ], 3),
+    Col([
+      Slider($layers, 12, 80, 4, "Transformer Layers"),
+      Slider($kvHeads, 1, 32, 1, "KV Heads (GQA)"),
+      Slider($headDim, 64, 256, 64, "Head Dim")
+    ], 3)
+  ], 2, 240, 4),
+  Divider(),
+  Grid([
+    Col([
+      Label("Weight Precision"),
+      SegmentedControl($weightDtype, [
+        { value: "bf16", label: "BF16 (2B)" },
+        { value: "fp8", label: "FP8 (1B)" },
+        { value: "int4", label: "INT4 (0.5B)" }
+      ], true)
+    ], 2),
+    Col([
+      Label("KV Cache Precision"),
+      SegmentedControl($kvDtype, [
+        { value: "bf16", label: "BF16 (2B)" },
+        { value: "fp8", label: "FP8 (1B)" },
+        { value: "int4", label: "INT4 (0.5B)" }
+      ], true)
+    ], 2)
+  ], 2, 240, 4),
+  Slider($gpuVram, 24, 192, 8, "Target GPU VRAM", " GB")
+], "outline", 4, 4)
+
+metrics = Grid([
+  Card([
+    Caption("Model Weights"),
+    Title("" + weightsGB + " GB", "2xl", "chart1"),
+    Caption($paramsB + "B @ " + @Upper($weightDtype))
+  ], "soft", 1, 4),
+  Card([
+    Caption("KV Cache"),
+    Title("" + kvCacheGB + " GB", "2xl", "chart2"),
+    Caption($seqK + "K ctx × batch " + $batch + " @ " + @Upper($kvDtype))
+  ], "soft", 1, 4),
+  Card([
+    Caption("Total VRAM (+~10% runtime)"),
+    Title("" + totalGB + " GB", "2xl", totalGB > $gpuVram ? "warning" : "success"),
+    Caption("Needs " + gpusNeeded + " × " + $gpuVram + " GB GPU(s)")
+  ], "soft", 1, 4)
+], 3, 200, 3)
+
+breakdownChart = Card([
+  Title("Memory Breakdown (GB)", "md"),
+  Chart("bar", [
+    { component: "Weights", GB: weightsGB },
+    { component: "KV Cache", GB: kvCacheGB },
+    { component: "Activations & Overhead", GB: overheadGB }
+  ], "component", ["GB"], "number", false, 220)
+], "outline", 3, 4)
+
+notes = Markdown("### Key Takeaways\n- At **300K context** in BF16, KV cache (~41.2 GB) exceeds the 9B model weights (~16.8 GB) by more than **2.4×**.\n- Switching KV cache from **BF16 → FP8** immediately halves KV memory, often fitting a single 48 GB or 80 GB GPU.\n- GQA (`KV Heads`) scales KV cache linearly: halving `KV Heads` cuts KV VRAM by 50%.")
+
+followup = Form([
+  Button("Add Tensor Parallelism & Throughput analysis", @ToAssistant("Extend this " + $paramsB + "B / " + $seqK + "K context VRAM calculator with Tensor Parallelism and tokens/sec bandwidth estimation."), "outline", "primary")
+])
+
+root = Col([
+  Title("LLM Inference VRAM & KV Cache Calculator", "xl"),
+  intro,
+  formula,
+  controls,
+  metrics,
+  breakdownChart,
+  notes,
+  followup
+])

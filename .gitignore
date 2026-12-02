@@ -1,0 +1,25 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Build outputs
+dist/
+build/
+*.tsbuildinfo
+
+# Local upstream clones for research
+.upstream/
+
+# Test & coverage outputs
+coverage/
+test-results/
+playwright-report/
+blob-report/
+
+# Local runtime & temp files
+.amiui/
+tmp/
+*.tmp
+*.log
+.DS_Store
+Thumbs.db

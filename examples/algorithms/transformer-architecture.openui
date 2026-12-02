@@ -1,0 +1,59 @@
+$stage = "attention"
+
+intro = Text("Decoder-only **Transformer** forward pass from input token IDs to next-token logits, highlighting Pre-Norm residual blocks.")
+
+diagram = Card([
+  Title("Decoder-Only Transformer Data Flow", "md"),
+  Svg([
+    Rect(200, 12, 240, 38, "surface", "chart1", 2, 1, 8),
+    SvgText("Input Tokens → Embedding + RoPE", 320, 36, 12, "ink", "middle", "semibold"),
+    Line(320, 50, 320, 74, "muted", 2),
+
+    Rect(130, 74, 380, 210, "none", "chart3", 1.5, 1, 12),
+    SvgText("× N Decoder Layers", 144, 94, 11, "chart3", "start", "semibold"),
+
+    Rect(200, 104, 240, 34, "surface", "chart2", 1.5, 1, 8),
+    SvgText("RMSNorm → Grouped-Query Attention", 320, 125, 12, "ink", "middle", "medium"),
+    Line(320, 138, 320, 158, "muted", 2),
+
+    Rect(245, 158, 150, 26, "surface", "muted", 1, 1, 6),
+    SvgText("+ Residual Add", 320, 175, 11, "ink", "middle", "normal"),
+    Line(320, 184, 320, 204, "muted", 2),
+
+    Rect(200, 204, 240, 34, "surface", "chart4", 1.5, 1, 8),
+    SvgText("RMSNorm → SwiGLU Feed-Forward", 320, 225, 12, "ink", "middle", "medium"),
+    Line(320, 238, 320, 252, "muted", 2),
+
+    Rect(245, 252, 150, 24, "surface", "muted", 1, 1, 6),
+    SvgText("+ Residual Add", 320, 268, 11, "ink", "middle", "normal"),
+
+    Line(320, 284, 320, 308, "muted", 2),
+    Rect(200, 308, 240, 38, "surface", "chart1", 2, 1, 8),
+    SvgText("Final RMSNorm → LM Head → Softmax", 320, 331, 12, "ink", "middle", "semibold")
+  ], "0 0 640 360", "Decoder-Only Transformer Architecture Diagram", "100%", 320)
+], "outline", 3, 4)
+
+stagePicker = SegmentedControl($stage, [
+  { value: "embedding", label: "1. Embedding" },
+  { value: "attention", label: "2. Self-Attention" },
+  { value: "ffn", label: "3. SwiGLU FFN" },
+  { value: "head", label: "4. LM Head" }
+], true)
+
+stageDetail = $stage == "embedding"
+  ? Markdown("**Token Embedding + Position**: Maps discrete token IDs into vectors in $\\mathbb{R}^{d_{model}}$. Modern LLMs inject relative position via **RoPE** directly inside Q/K projections rather than adding static sinusoids.")
+  : ($stage == "attention"
+      ? Markdown("**Causal Grouped-Query Attention (GQA)**: Projects hidden states to $Q, K, V$, applies causal masking so token $t$ only attends to $\\le t$, and shares $K/V$ heads across query groups to shrink KV cache.")
+      : ($stage == "ffn"
+          ? Markdown("**SwiGLU Feed-Forward Network**: Expands each token independently through a gated MLP (`SiLU(xW_g) ⊙ (xW_u)` then `W_d`), acting as key-value factual/feature memory.")
+          : Markdown("**Final Norm & LM Head**: Normalizes the final hidden state with RMSNorm, projects to vocabulary logits, and applies Softmax + sampling (temperature / top-p) for the next token.")))
+
+attnEq = Math("\\text{Attention}(Q, K, V) = \\text{softmax}\\left(\\frac{QK^T}{\\sqrt{d_k}} + M_{\\text{causal}}\\right)V")
+
+root = Col([
+  Title("Transformer Architecture Overview", "xl"),
+  intro,
+  diagram,
+  stagePicker,
+  Card([stageDetail, attnEq], "soft", 3, 4)
+])

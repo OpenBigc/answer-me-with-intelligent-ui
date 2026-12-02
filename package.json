@@ -1,0 +1,54 @@
+{
+  "name": "answer-me-with-intelligent-ui",
+  "version": "0.1.0",
+  "description": "Make every agent answer with Intelligent UI — an Agent Skill and offline OpenUI Lang renderer CLI.",
+  "license": "MIT",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/OpenBigc/answer-me-with-intelligent-ui.git"
+  },
+  "bin": {
+    "amiui": "./dist/cli/amiui.mjs"
+  },
+  "files": [
+    "dist",
+    "skills",
+    "examples",
+    "README.md",
+    "README.zh-CN.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build:renderer": "node scripts/build-renderer.mjs",
+    "build:cli": "node scripts/build-cli.mjs",
+    "build": "pnpm run build:renderer && pnpm run build:cli",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:e2e": "playwright test",
+    "amiui": "node dist/cli/amiui.mjs"
+  },
+  "dependencies": {
+    "@openuidev/intelligent-ui-library": "0.0.3",
+    "@openuidev/lang-core": "1.2.0",
+    "@openuidev/react-lang": "1.2.0",
+    "katex": "0.16.44",
+    "lucide-react": "0.562.0",
+    "react": "19.2.3",
+    "react-dom": "19.2.3",
+    "zod": "4.3.6"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.52.0",
+    "@types/node": "^22.15.0",
+    "@types/react": "^19.1.0",
+    "@types/react-dom": "^19.1.0",
+    "esbuild": "^0.25.4",
+    "typescript": "^5.8.3",
+    "vitest": "^3.1.3"
+  }
+}

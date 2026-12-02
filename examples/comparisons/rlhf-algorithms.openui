@@ -1,0 +1,75 @@
+$view = "all"
+$selectedAlgo = "GRPO"
+$focus = "training stability & memory footprint"
+
+intro = Text("A structured comparison of **PPO**, **GRPO**, **DAPO**, and **GSPO** for LLM reinforcement learning post-training (RLHF / RLVR).")
+
+filterBar = Row([
+  Label("Highlight Dimension:"),
+  SegmentedControl($view, [
+    { value: "all", label: "Overview" },
+    { value: "optimization", label: "Objective & Clipping" },
+    { value: "cost", label: "Memory & Compute" }
+  ])
+], 3, "center", "between", true)
+
+overviewTable = Table(
+  ["Algorithm", "Critic / Value Net", "Advantage Estimation", "Core Innovation", "Typical Use Case"],
+  [
+    ["PPO", Badge("Required", "warning"), "GAE via learned value network", "Clipped surrogate objective (token-level)", "General RLHF with reward model"],
+    ["GRPO", Badge("None", "success"), "Group-normalized outcome rewards", "Eliminates critic via group baseline", "Math & code reasoning (RLVR)"],
+    ["DAPO", Badge("None", "success"), "Group-normalized + dynamic sampling", "Clip-Higher (asymmetric clip) + token-level loss", "Preventing entropy collapse at scale"],
+    ["GSPO", Badge("None", "success"), "Sequence-level importance ratio", "Sequence-level clipping instead of token-level", "MoE stability & long-horizon RL"]
+  ]
+)
+
+optTable = Table(
+  ["Algorithm", "Importance Ratio", "Clipping Strategy", "KL Penalty", "Failure Mode Mitigated"],
+  [
+    ["PPO", "Token-level π/π_old", "Symmetric [1-ε, 1+ε]", "Per-token KL", "Destructive large policy updates"],
+    ["GRPO", "Token-level π/π_old", "Symmetric [1-ε, 1+ε]", "Direct KL in loss", "High critic memory & value bias"],
+    ["DAPO", "Token-level π/π_old", "Asymmetric [1-ε_low, 1+ε_high]", "Removed / optional", "Entropy collapse & zero-gradient groups"],
+    ["GSPO", "Sequence-level geometric mean", "Sequence-level clip", "Optional", "Token-level variance & MoE routing drift"]
+  ]
+)
+
+costTable = Table(
+  ["Algorithm", "Models in VRAM", "Rollout Samples / Prompt", "Relative VRAM", "Implementation Complexity"],
+  [
+    ["PPO", "Policy + Ref + Critic + RM (4)", "1", Badge("High", "danger"), "High (GAE + critic tuning)"],
+    ["GRPO", "Policy + Ref (+ verifier)", "G (e.g. 8–16)", Badge("Medium", "info"), "Low–Medium"],
+    ["DAPO", "Policy + Ref (+ verifier)", "Dynamic G (filters all-0/all-1)", Badge("Medium", "info"), "Medium (dynamic batching)"],
+    ["GSPO", "Policy + Ref (+ verifier)", "G (e.g. 8–16)", Badge("Medium", "info"), "Medium (sequence ratio)"]
+  ]
+)
+
+activeTable = $view == "all" ? overviewTable : ($view == "optimization" ? optTable : costTable)
+
+formulaNote = Card([
+  Title("GRPO Group-Relative Advantage", "md"),
+  Math("\\hat{A}_i = \\frac{r_i - \\text{mean}(\\{r_1, \\dots, r_G\\})}{\\text{std}(\\{r_1, \\dots, r_G\\}) + \\epsilon}"),
+  Caption("DAPO builds on this by decoupling upper/lower clip thresholds (Clip-Higher) and dropping prompts whose group rewards have zero variance; GSPO shifts the importance ratio from token-level to sequence-level.")
+], "soft", 2, 4)
+
+followup = Card([
+  Title("Continue Exploring", "md"),
+  Form([
+    RadioGroup($selectedAlgo, [
+      { value: "PPO", label: "PPO", description: "Classic actor-critic baseline" },
+      { value: "GRPO", label: "GRPO", description: "Critic-free group relative baseline" },
+      { value: "DAPO", label: "DAPO", description: "Clip-Higher & dynamic sampling" },
+      { value: "GSPO", label: "GSPO", description: "Sequence-level importance clipping" }
+    ], "Select an algorithm for a deep dive", "cards"),
+    Input($focus, "What aspect should we analyze next?", "text"),
+    Button("Generate follow-up prompt", @ToAssistant("Deep-dive into " + $selectedAlgo + " focusing on " + $focus), "solid", "primary")
+  ])
+], "outline", 3, 4)
+
+root = Col([
+  Title("RL Post-Training Algorithms: PPO vs GRPO vs DAPO vs GSPO", "xl"),
+  intro,
+  filterBar,
+  activeTable,
+  formulaNote,
+  followup
+])

@@ -1,0 +1,53 @@
+$pos = 3
+$freqDeg = 18
+
+angleDeg = $pos * $freqDeg
+angleMod = angleDeg % 360
+angleRad = @Round(angleDeg * 3.14159265 / 180, 3)
+
+intro = Text("**Rotary Position Embedding (RoPE)** encodes token position $m$ by rotating each 2D pair of query/key dimensions by angle $m\\theta_i$. Because dot products depend only on the relative angle $(m - n)\\theta_i$, attention naturally captures relative distance.")
+
+eq = Math("R_{\\Theta, m}^{2D} \\begin{pmatrix} x_1 \\\\ x_2 \\end{pmatrix} = \\begin{pmatrix} \\cos m\\theta & -\\sin m\\theta \\\\ \\sin m\\theta & \\cos m\\theta \\end{pmatrix} \\begin{pmatrix} x_1 \\\\ x_2 \\end{pmatrix}")
+
+controls = Card([
+  Slider($pos, 0, 20, 1, "Token Position (m)"),
+  Slider($freqDeg, 5, 45, 1, "Rotation Frequency θ (deg / token)", "°")
+], "outline", 3, 4)
+
+viz = Grid([
+  Card([
+    Title("2D Vector Rotation (Counter-Clockwise)", "md"),
+    Svg([
+      Circle(140, 140, 95, "none", "muted", 1, 0.5),
+      Line(25, 140, 255, 140, "muted", 1, 0.5),
+      Line(140, 25, 140, 255, "muted", 1, 0.5),
+      SvgText("+x₁", 242, 134, 11, "muted", "end"),
+      SvgText("+x₂", 148, 34, 11, "muted", "start"),
+      Line(140, 140, 235, 140, "muted", 2, 0.6),
+      SvgText("m=0", 232, 156, 11, "muted", "end"),
+      G([
+        Line(140, 140, 235, 140, "chart1", 3),
+        Circle(235, 140, 5, "chart1")
+      ], "rotate(" + (0 - angleMod) + " 140 140)"),
+      Circle(140, 140, 4, "ink"),
+      SvgText("m·θ = " + angleDeg + "°", 16, 26, 13, "chart1", "start", "semibold")
+    ], "0 0 280 280", "RoPE 2D Vector Rotation Diagram", 280, 280)
+  ], "outline", 2, 4),
+  Card([
+    Title("Rotation Readout", "md"),
+    Caption("Token Position m"),
+    Title("" + $pos, "xl", "ink"),
+    Caption("Total Rotation Angle m·θ"),
+    Title("" + angleDeg + "° (" + angleRad + " rad)", "xl", "chart1"),
+    Divider(),
+    Markdown("- **Norm preservation**: Rotation preserves $\\|q\\|$ and $\\|k\\|$.\n- **Relative attention**: $(R_m q)^T (R_n k) = q^T R_{n-m} k$.\n- **Multi-scale frequencies**: Low dimensions rotate fast (local syntax); high dimensions rotate slowly (long-range context).")
+  ], "soft", 2, 4)
+], 2, 260, 4)
+
+root = Col([
+  Title("RoPE — Rotary Position Embedding", "xl"),
+  intro,
+  eq,
+  controls,
+  viz
+])
