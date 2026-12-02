@@ -39,20 +39,30 @@ For detailed routing heuristics and trigger modes (`Smart`, `Always-on`, `Manual
    - Mutable state uses `$var = defaultValue`; computed values use expressions and `@functions` (`@Round`, `@Pow`, `@Sqrt`, `@Sum`, `@Each`, etc.).
    - Never leave unreferenced variables (they are silently dropped).
 4. **Validate and Render** using the bundled zero-install CLI (relative to this skill directory):
-   ```bash
-   node scripts/amiui.mjs render --title "Short Descriptive Title" <<'EOF'
-   root = Col([
-     Title("Short Descriptive Title", "xl"),
-     ...
-   ])
-   EOF
-   ```
-   - Or write to a temp `.openui` file and run `node scripts/amiui.mjs render path/to/answer.openui --title "..."`.
-   - If the user has a Browser Sidecar running (`amiui serve`), `amiui render` automatically pushes the update to the existing tab over SSE (use `--session <name>` to isolate parallel agents or `--no-sidecar` to force a standalone file).
+   - **1st Intelligent UI answer in this conversation**: Render as a standalone offline HTML file (no background server started on first use; if a Sidecar is already running, `amiui render` will auto-reuse it):
+     ```bash
+     node scripts/amiui.mjs render --title "Short Descriptive Title" <<'EOF'
+     root = Col([
+       Title("Short Descriptive Title", "xl"),
+       ...
+     ])
+     EOF
+     ```
+   - **2nd and subsequent Intelligent UI answers in the same conversation**: Pass `--ensure-sidecar` (and optionally `--session <short-topic-or-id>`) so a local background Browser Sidecar is launched automatically on the 2nd render and all subsequent renders update the **same** browser tab live over SSE instead of opening a new tab every time:
+     ```bash
+     node scripts/amiui.mjs render --ensure-sidecar --session default --title "Short Descriptive Title" <<'EOF'
+     root = Col([
+       Title("Short Descriptive Title", "xl"),
+       ...
+     ])
+     EOF
+     ```
+   - Or write to a temp `.openui` file and run `node scripts/amiui.mjs render path/to/answer.openui --title "..."` (add `--ensure-sidecar` from the 2nd render onward in the same conversation; use `--no-sidecar` only if the user explicitly asks for a separate standalone file).
    - If validation fails, read the structured error messages, fix the DSL, and re-run (up to 2 retries). Pass `--fallback` only when you intentionally want a safe Markdown error fallback page instead of a non-zero exit. **Never** present a broken or empty page — if rendering still fails, fall back to a complete Markdown answer in the terminal.
 5. **Reply in the terminal with full core value**:
    - Summarize the key conclusion, numbers, or comparison directly in the terminal so the user still gets the answer even without opening the browser.
-   - Include the rendered local file path / `file://` URL returned by `amiui render`.
+   - Include the rendered local file path / `file://` URL (or Sidecar `http://127.0.0.1:...` URL) returned by `amiui render`.
+   - **Tell the user when the background Sidecar starts**: If `amiui render --ensure-sidecar` starts a new background Sidecar (output includes `Started background Browser Sidecar`), explicitly mention in your reply that you started a local background Browser Sidecar so future Intelligent UI answers in this conversation will update in the same browser tab (with history) instead of opening new tabs.
 
 ## 3. Hard Quality & Security Rules
 

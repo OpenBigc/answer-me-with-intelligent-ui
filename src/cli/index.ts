@@ -7,7 +7,10 @@ import {
   stripCodeFences,
   validateOpenUI,
 } from "../core/openui.js";
-import { tryPushToSidecar } from "../sidecar/client.js";
+import {
+  ensureBackgroundSidecar,
+  tryPushToSidecar,
+} from "../sidecar/client.js";
 import { startSidecarServer } from "../sidecar/server.js";
 import { SidecarStore } from "../sidecar/store.js";
 import { installSkill, type SkillTarget } from "./install.js";
@@ -47,6 +50,7 @@ Render options:
   --theme <mode>       Color theme: auto | light | dark (default: auto)
   --session <name>     Sidecar session name (default: default)
   --sidecar <url>      Push directly to a specific Sidecar URL (auto-detected if running)
+  --ensure-sidecar     Auto-start a local background Sidecar if none is running, then push to it
   --no-sidecar         Always write standalone HTML instead of pushing to a running Sidecar
   --fallback           On invalid DSL, render a safe Markdown fallback page instead of failing
   --no-open            Do not open the rendered page in the default browser
@@ -102,6 +106,7 @@ function parseArgs(argv: string[]): ParsedArgs {
     if (
       arg === "--no-open" ||
       arg === "--no-sidecar" ||
+      arg === "--ensure-sidecar" ||
       arg === "--clear" ||
       arg === "--json" ||
       arg === "--fallback" ||
@@ -470,11 +475,13 @@ export async function runCli(
           ? flags["--sidecar"].trim()
           : undefined;
       const disableSidecar = Boolean(flags["--no-sidecar"]);
+      const ensureSidecar = Boolean(flags["--ensure-sidecar"]);
+      const noOpen = Boolean(flags["--no-open"]);
 
-      // If a Sidecar is running (or explicitly targeted) and user did not request a specific --out file,
-      // push the update live over HTTP/SSE without opening a new browser tab.
-      if (!disableSidecar && (explicitSidecarUrl || !outFlag)) {
-        const pushed = await tryPushToSidecar({
+      // If a Sidecar is running (or explicitly targeted / --ensure-sidecar requested) and user did not request a specific --out file,
+      // push the update live over HTTP/SSE without opening a new browser tab (except when launching a brand-new background Sidecar).
+      if (!disableSidecar && (explicitSidecarUrl || ensureSidecar || !outFlag)) {
+        let pushed = await tryPushToSidecar({
           code,
           title,
           theme: themeArg,
@@ -483,17 +490,42 @@ export async function runCli(
           serverUrl: explicitSidecarUrl,
         });
 
+        let sidecarStarted = false;
+        let sidecarPid: number | undefined;
+
+        if (!pushed && ensureSidecar && !explicitSidecarUrl && process.argv[1]) {
+          const started = await ensureBackgroundSidecar({
+            cliScriptPath: process.argv[1],
+          });
+          sidecarStarted = started.started;
+          sidecarPid = started.pid;
+          pushed = await tryPushToSidecar({
+            code,
+            title,
+            theme: themeArg,
+            session: sessionArg,
+            fallback: allowFallback,
+            serverUrl: started.url,
+          });
+        }
+
         if (pushed) {
+          const openResult =
+            sidecarStarted && !noOpen
+              ? openInBrowser(pushed.url)
+              : { opened: false, url: pushed.url };
           const payload = {
             ok: true,
             mode: pushed.entry.mode,
             delivery: "sidecar",
+            sidecarStarted,
+            sidecarPid,
             entryId: pushed.entry.id,
             session: pushed.entry.session,
             url: pushed.url,
             title: pushed.entry.title,
             theme: themeArg,
-            opened: false,
+            opened: openResult.opened,
             warnings: pushed.warnings,
           };
           if (flags["--json"]) {
@@ -503,10 +535,14 @@ export async function runCli(
               stderr: "",
             };
           }
-          const lines = [
-            `Updated Sidecar [${pushed.entry.session}]: ${pushed.entry.title}`,
-            `URL: ${pushed.url}`,
-          ];
+          const lines: string[] = [];
+          if (sidecarStarted) {
+            lines.push(
+              `Started background Browser Sidecar${sidecarPid ? ` (PID ${sidecarPid})` : ""} so future Intelligent UI answers in this session reuse the same browser tab.`,
+            );
+          }
+          lines.push(`Updated Sidecar [${pushed.entry.session}]: ${pushed.entry.title}`);
+          lines.push(`URL: ${pushed.url}`);
           for (const w of pushed.warnings) {
             lines.push(`WARN [${w.code}]: ${w.message}`);
           }
@@ -536,7 +572,6 @@ export async function runCli(
 
       writeFileAtomic(outPath, html);
 
-      const noOpen = Boolean(flags["--no-open"]);
       const openResult = noOpen
         ? { opened: false, url: toFileUrl(outPath), reason: "Skipped via --no-open" }
         : openInBrowser(outPath);

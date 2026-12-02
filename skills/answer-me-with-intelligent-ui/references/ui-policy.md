@@ -21,7 +21,15 @@ Users or harnesses may operate in three trigger modes:
 | Mathematical / geometric intuition (RoPE 2D rotation, attention weights) | **L1** | `Slider` + reactive `Svg` (`Circle`, `Line`, `SvgText`) + KaTeX `Math` |
 | Complex continuous physics / canvas / WebGL simulation (thin lens optics, fluid) | **L2** | `HtmlView(html, height, title)` inside OpenUI Lang |
 
-## 3. Pre-Generation Quality Checklist
+## 3. Session Delivery Policy (Standalone First, Background Sidecar on 2nd+)
+
+To avoid both unnecessary background processes on one-off questions and browser tab clutter during multi-turn sessions:
+
+1. **1st Intelligent UI render in a conversation**: Run `amiui render` without `--ensure-sidecar`. It writes a standalone offline HTML file and opens it (or automatically reuses an already-running Sidecar if the user started one).
+2. **2nd+ Intelligent UI render in the same conversation**: Run `amiui render --ensure-sidecar`. On the 2nd render, if no Sidecar is running, it spawns a local background Sidecar (`127.0.0.1`), opens the single Sidecar tab, and live-updates that same tab over SSE for the 3rd, 4th, … renders.
+3. **Inform the user**: Whenever `--ensure-sidecar` starts the background Sidecar for the first time, briefly tell the user in the terminal reply that a local background Browser Sidecar has been started so subsequent answers in this conversation reuse the same browser tab.
+
+## 4. Pre-Generation Quality Checklist
 
 Before calling `amiui render`, verify:
 1. Does a visual/interactive UI communicate this meaningfully better than Markdown?

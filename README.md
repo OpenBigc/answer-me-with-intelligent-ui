@@ -109,7 +109,9 @@ Once installed, the agent will automatically decide when a question benefits fro
 
 ## Browser Sidecar (Live Reload + History + Sessions)
 
-Avoid opening a new browser tab on every answer by running the localhost-only Browser Sidecar:
+By default, the Agent Skill uses a standalone offline HTML file for the **1st** Intelligent UI answer in a conversation. Starting from the **2nd** Intelligent UI answer in the same conversation, it passes `--ensure-sidecar` to automatically launch a localhost-only background Browser Sidecar (and notifies you), so subsequent answers update the **same** browser tab live over SSE instead of opening new tabs.
+
+You can also start or manage the Sidecar manually:
 
 ```bash
 # Terminal 1: start the persistent Sidecar (opens http://127.0.0.1:3847/?session=default)
@@ -151,6 +153,7 @@ Render options:
 - `--theme <mode>`: `auto` (default) | `light` | `dark`
 - `--session <name>`: Target Sidecar session (default: `default`)
 - `--sidecar <url>`: Push explicitly to a Sidecar URL
+- `--ensure-sidecar`: Auto-start a local background Sidecar if none is running, then push to it
 - `--no-sidecar`: Always write standalone HTML even if a Sidecar is running
 - `--fallback`: On invalid DSL, render a safe Markdown fallback page with error details instead of failing
 - `--no-open`: Skip launching the system browser

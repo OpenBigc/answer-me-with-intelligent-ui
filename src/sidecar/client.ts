@@ -1,3 +1,4 @@
+import { spawn } from "node:child_process";
 import { readSidecarRuntime } from "./store.js";
 
 export interface PushToSidecarOptions {
@@ -23,6 +24,82 @@ export interface PushToSidecarResult {
     createdAt: string;
   };
   warnings: Array<{ code: string; message: string }>;
+}
+
+export interface EnsureBackgroundSidecarOptions {
+  cliScriptPath: string;
+  port?: number;
+  homeDir?: string;
+  timeoutMs?: number;
+}
+
+export interface EnsureBackgroundSidecarResult {
+  started: boolean;
+  url: string;
+  port: number;
+  pid?: number;
+}
+
+async function isSidecarHealthy(baseUrl: string, timeoutMs = 800): Promise<boolean> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    const res = await fetch(`${baseUrl}/api/health`, { signal: controller.signal });
+    if (!res.ok) return false;
+    const data = (await res.json()) as { ok?: boolean };
+    return Boolean(data?.ok);
+  } catch {
+    return false;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+export async function ensureBackgroundSidecar(
+  options: EnsureBackgroundSidecarOptions,
+): Promise<EnsureBackgroundSidecarResult> {
+  const existing = readSidecarRuntime(options.homeDir);
+  if (existing?.url && (await isSidecarHealthy(existing.url))) {
+    return {
+      started: false,
+      url: existing.url.replace(/\/+$/, ""),
+      port: existing.port,
+      pid: existing.pid,
+    };
+  }
+
+  const desiredPort = options.port ?? 3847;
+  const child = spawn(
+    process.execPath,
+    [options.cliScriptPath, "serve", "--port", String(desiredPort), "--no-open"],
+    {
+      detached: true,
+      stdio: "ignore",
+      windowsHide: true,
+      env: options.homeDir
+        ? { ...process.env, AMIUI_HOME: options.homeDir }
+        : process.env,
+    },
+  );
+  child.unref();
+
+  const deadline = Date.now() + (options.timeoutMs ?? 6000);
+  while (Date.now() < deadline) {
+    await new Promise((r) => setTimeout(r, 120));
+    const runtime = readSidecarRuntime(options.homeDir);
+    if (runtime?.url && (await isSidecarHealthy(runtime.url, 500))) {
+      return {
+        started: true,
+        url: runtime.url.replace(/\/+$/, ""),
+        port: runtime.port,
+        pid: runtime.pid,
+      };
+    }
+  }
+
+  throw new Error(
+    `Timed out waiting for background AMIUI Browser Sidecar on port ${desiredPort}.`,
+  );
 }
 
 export function resolveSidecarBaseUrl(explicitUrl?: string, homeDir?: string): string | null {

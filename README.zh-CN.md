@@ -109,7 +109,9 @@ node dist/cli/amiui.mjs install --dest /path/to/skills/answer-me-with-intelligen
 
 ## Browser Sidecar（常驻页面 + SSE 实时更新 + 历史记录）
 
-为了避免每次回答都打开新的浏览器标签页，可启动仅监听本地 `127.0.0.1` 的 Browser Sidecar：
+默认策略下，Agent Skill 在同一会话里**第 1 次**使用 Intelligent UI 时输出独立离线 HTML；从同一会话的**第 2 次**起，会自动传入 `--ensure-sidecar` 拉起仅监听本地 `127.0.0.1` 的后台 Browser Sidecar 并向用户说明，后续回答都会通过 SSE 热更新同一个浏览器标签页，不再每次新开页面。
+
+也可以手动启动或管理 Sidecar：
 
 ```bash
 # 终端 1：启动常驻 Sidecar（自动打开 http://127.0.0.1:3847/?session=default）
@@ -151,6 +153,7 @@ amiui doctor                       检查 Node.js、组件库、离线渲染包�
 - `--theme <mode>`：主题模式 `auto`（默认）| `light` | `dark`
 - `--session <name>`：指定 Sidecar 会话名（默认：`default`）
 - `--sidecar <url>`：显式推送到指定 Sidecar 地址
+- `--ensure-sidecar`：若本地未运行 Sidecar 则自动拉起后台 Sidecar 并推送更新
 - `--no-sidecar`：即使 Sidecar 在运行也强制写出独立离线 HTML
 - `--fallback`：当 DSL 校验失败时，不生成空白页，而是渲染带错误详情的安全 Markdown 降级页
 - `--no-open`：不自动打开系统浏览器
