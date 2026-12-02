@@ -24,26 +24,21 @@
 
 ---
 
-## 为什么选择 AMIUI？（三方实测对比）
+## 为什么选择 AMIUI？
 
-为了客观对比三种方案，我们启动了 **3 个全新、上下文完全隔离的子 Agent**（相同模型、零历史上下文），输入完全一致的用户提问：
+使用 **3 个全新、上下文完全隔离的子 Agent**（相同模型、零历史上下文），输入完全一致的用户提问：
 
-> *“帮我详细讲解 LLM 推理中 KV Cache 的显存计算原理，给出 9B 模型在 300K 上下文下的显存估算（支持对比 BF16 / FP8 / INT4 精度、GQA 头数、以及权重与 KV Cache 的占比），并做成一个可以直接交互计算的页面。”*
+> *“请只做一个紧凑、单屏可看全的「LLM API vs 自建 GPU 推理月度成本计算器」页面，支持实时调节每日请求数（1K–100K）、平均输入/输出 Token、API 价格档位（GPT-4o / Claude Sonnet / DeepSeek）和自建 GPU 方案（1xL40S / 1xA100 / 2xH100），实时展示 API 月度总成本、自建 GPU 月度总成本、盈亏平衡点以及柱状图对比。”*
 
-| 方案 | 输出 Token | 耗时 | 交互式计算器 | 实测表现 |
-| --- | --- | --- | --- | --- |
-| **1. 直接让模型手写 HTML/JS** | **27,222** | **187.7s**（约 3.1 分钟） | 有（16 个控件） | 单轮生成 62 KB 手写 HTML/JS，输出 Token 极高、耗时最长，且正文中出现未渲染的 `$O(S^2)$` 源码 |
-| **2. `answer-me-with-html`** | **4,462** | **59.6s** | **无**（仅静态表格/图表） | 架构限制禁止自定义 `<script>`，Agent 在页面顶部明确提示无法提供实时滑块计算器 |
-| **3. `answer-me-with-intelligent-ui`（AMIUI）** | **7,961**（比手写 HTML 省 **3.4×**） | **77.7s**（比手写 HTML 快 **2.4×**） | **有**（13 个联动控件 + 实时图表/SVG + KaTeX） | 仅需 14 KB 紧凑 OpenUI Lang DSL，即完成滑块、分段选择、预设切换、KaTeX 公式与实时图表联动 |
+| 方案 | 输出 Token | 耗时 | 可交互？ |
+| --- | --- | --- | --- |
+| **1. 直接让模型手写 HTML/JS** | 13,288 | 108.1s | 是 |
+| **2. `answer-me-with-html`** | 6,812 | 109.8s | **否**（仅静态表格与图表） |
+| **3. `answer-me-with-intelligent-ui`（AMIUI）** | **5,212**（比手写 HTML 省 **2.5×**） | **69.5s**（比手写 HTML 快 **1.6×**） | **是** |
 
-*冷启动完整 Token 明细（同模型实测）：*
-- *直接手写 HTML*：Input 42,798 / **Output 27,222**（2 轮）
-- *`answer-me-with-html`*：Input 100,364（含 Cache Read 16,331）/ **Output 4,462**（6 轮，含首次读取 Skill 文档）
-- *`answer-me-with-intelligent-ui`*：Input 75,823（含 Cache Read 60,834）/ **Output 7,961**（6 轮，含首次冷启动读取 `SKILL.md` 与 `references/`；同会话后续提问无需重复读取）
-
-| 1. 直接手写 HTML（输出 `27,222` tokens · `187.7s`） | 2. `answer-me-with-html`（输出 `4,462` tokens · `59.6s`） | 3. **AMIUI**（输出 `7,961` tokens · `77.7s`） |
+| 1. 直接手写 HTML（输出 `13,288` tokens · `108.1s`） | 2. `answer-me-with-html`（输出 `6,812` tokens · `109.8s`） | 3. **AMIUI**（输出 `5,212` tokens · `69.5s`） |
 | --- | --- | --- |
-| ![Raw HTML Result](./docs/assets/compare/raw-html-calc.png) | ![answer-me-with-html Result](./docs/assets/compare/amh-top.png) | ![AMIUI Result](./docs/assets/compare/amiui-calc.png) |
+| ![Raw HTML Result](./docs/assets/compare/cost-raw.png) | ![answer-me-with-html Result](./docs/assets/compare/cost-amh.png) | ![AMIUI Result](./docs/assets/compare/cost-amiui.png) |
 
 ### 三层渲染策略
 

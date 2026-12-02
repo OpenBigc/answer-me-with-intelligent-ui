@@ -63,6 +63,19 @@ describe("validateOpenUI", () => {
     }
   });
 
+  it("rejects unquoted non-ASCII object keys that would corrupt chart data", () => {
+    const bad = validateOpenUI(
+      'root = Col([Chart("bar", [{方案: "API", 费用: 100}], "方案", ["费用"])])',
+    );
+    expect(bad.valid).toBe(false);
+    expect(bad.errors.some((e) => e.code === "unquoted-non-ascii-key")).toBe(true);
+
+    const good = validateOpenUI(
+      'root = Col([Chart("bar", [{"方案": "API", "费用": 100}], "方案", ["费用"])])',
+    );
+    expect(good.valid).toBe(true);
+  });
+
   it("warns when L2 HtmlView is used and flags external URLs", () => {
     const clean = validateOpenUI('root = Col([HtmlView("<div>hi</div>", 200, "Demo")])');
     expect(clean.valid).toBe(true);

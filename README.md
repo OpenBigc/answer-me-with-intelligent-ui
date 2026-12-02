@@ -24,26 +24,21 @@
 
 ---
 
-## Why AMIUI? (Real 3-Way Benchmark)
+## Why AMIUI?
 
-To compare approaches fairly, we launched **3 fresh, isolated sub-agents** (identical model, zero prior history, no shared context) with the exact same prompt:
+Benchmark across **3 fresh, isolated sub-agents** (identical model, zero prior history) given the exact same prompt:
 
-> *"Explain how LLM KV Cache VRAM is calculated, estimate VRAM for a 9B model at 300K context (comparing BF16 / FP8 / INT4 precision, GQA head counts, and Weights vs KV Cache share), and build an interactive calculator page."*
+> *"Build a compact, single-screen **LLM API vs Self-Hosted GPU Monthly Cost Calculator** with live controls for daily requests (1K–100K), avg input/output tokens, API pricing tier (GPT-4o / Claude Sonnet / DeepSeek), and self-hosted GPU option (1xL40S / 1xA100 / 2xH100), showing monthly API cost, GPU cost, break-even daily requests, and a bar chart comparison."*
 
-| Approach | Output Tokens | Elapsed Time | Interactive Calculator? | Notes |
-| --- | --- | --- | --- | --- |
-| **1. Model writes raw HTML/CSS/JS** | **27,222** | **187.7s** (~3.1 min) | Yes (16 controls) | Generates ~62 KB of hand-written HTML/JS in one huge turn; raw `$O(S^2)$` leaked unrendered; slow & expensive output tokens |
-| **2. `answer-me-with-html`** | **4,462** | **59.6s** | **No** (static tables/charts only) | Built-in CSP forbids custom `<script>`, so the agent explicitly warns it cannot build a live slider calculator |
-| **3. `answer-me-with-intelligent-ui` (AMIUI)** | **7,961** (**3.4× fewer** than raw HTML) | **77.7s** (**2.4× faster** than raw HTML) | **Yes** (13 reactive controls + live SVG/charts + KaTeX) | Compact 14 KB OpenUI Lang DSL; real sliders, segmented selectors, presets, KaTeX math, and live charts with unified styling |
+| Approach | Output Tokens | Elapsed Time | Interactive? |
+| --- | --- | --- | --- |
+| **1. Model writes raw HTML/JS** | 13,288 | 108.1s | Yes |
+| **2. `answer-me-with-html`** | 6,812 | 109.8s | **No** (static tables & charts) |
+| **3. `answer-me-with-intelligent-ui` (AMIUI)** | **5,212** (**2.5× fewer** than raw HTML) | **69.5s** (**1.6× faster**) | **Yes** |
 
-*Token breakdown (same model, cold start):*
-- *Raw HTML*: 42,798 input / **27,222 output** (2 turns)
-- *`answer-me-with-html`*: 100,364 uncached + 16,331 cached input / **4,462 output** (6 turns, includes reading skill docs)
-- *`answer-me-with-intelligent-ui`*: 75,823 uncached + 60,834 cached input / **7,961 output** (6 turns, includes reading `SKILL.md` + `references/` on first cold run; subsequent turns in the same session skip doc reads)
-
-| 1. Raw HTML (`27,222` output tokens · `187.7s`) | 2. `answer-me-with-html` (`4,462` output tokens · `59.6s`) | 3. **AMIUI** (`7,961` output tokens · `77.7s`) |
+| 1. Raw HTML (`13,288` output tokens · `108.1s`) | 2. `answer-me-with-html` (`6,812` output tokens · `109.8s`) | 3. **AMIUI** (`5,212` output tokens · `69.5s`) |
 | --- | --- | --- |
-| ![Raw HTML Result](./docs/assets/compare/raw-html-calc.png) | ![answer-me-with-html Result](./docs/assets/compare/amh-top.png) | ![AMIUI Result](./docs/assets/compare/amiui-calc.png) |
+| ![Raw HTML Result](./docs/assets/compare/cost-raw.png) | ![answer-me-with-html Result](./docs/assets/compare/cost-amh.png) | ![AMIUI Result](./docs/assets/compare/cost-amiui.png) |
 
 ### Three-Tier Rendering Strategy
 

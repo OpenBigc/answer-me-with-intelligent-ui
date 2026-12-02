@@ -102,6 +102,17 @@ export function validateOpenUI(rawInput: string): ValidationResult {
     });
   }
 
+  // Detect unquoted non-ASCII object keys (e.g. `{方案: "A"}`), which @openuidev/lang-core's
+  // ASCII-only lexer silently corrupts into `{"?": ...}` and causes blank charts/tables.
+  const unquotedNonAsciiKey = code.match(/[{,]\s*([^\x00-\x7F][^\s:{},"']*)\s*:/);
+  if (unquotedNonAsciiKey) {
+    errors.push({
+      severity: "error",
+      code: "unquoted-non-ascii-key",
+      message: `Unquoted non-ASCII object key "${unquotedNonAsciiKey[1]}" is not supported by OpenUI Lang's lexer. Quote non-ASCII keys (e.g. {"${unquotedNonAsciiKey[1]}": ...}) or use ASCII keys.`,
+    });
+  }
+
   // Warn if HtmlView is used (L2 sandbox) and flag external CDN/network references
   if (/\bHtmlView\s*\(/.test(code)) {
     warnings.push({

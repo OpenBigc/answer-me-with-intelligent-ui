@@ -69,6 +69,7 @@ For detailed routing heuristics and trigger modes (`Smart`, `Always-on`, `Manual
 - **Information completeness**: Terminal reply must stand on its own; the browser page enhances comprehension and interactivity.
 - **No fake numbers**: Never fabricate benchmark or experimental metrics. Label illustrative curves or hypothetical scenarios explicitly.
 - **No dead controls**: Every `Slider`, `Input`, `Select`, or `SegmentedControl` must visibly update the UI via `$state`. Do not emit `@ToAssistant(...)` submit buttons — keep interactions self-contained on the page.
+- **Quote non-ASCII object keys**: OpenUI Lang's lexer only supports ASCII unquoted keys. In `Chart` / `Table` data objects, always quote non-ASCII keys (`{"方案": "API", "费用": 100}`) or use ASCII keys — never unquoted `{方案: "API"}`.
 - **No `eval` or external CDN assumptions**: Rely on OpenUI Lang's native `$state` + `@functions` for client-side math and reactivity. Generated HTML must work 100% offline.
 - **No delegation leak**: Only invoke this skill when responding directly to the user, not inside internal sub-agent planning steps.
 
