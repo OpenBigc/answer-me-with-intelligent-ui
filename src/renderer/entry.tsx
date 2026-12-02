@@ -91,7 +91,6 @@ function AmiuiApp({ payload: initialPayload }: { payload: MountPayload }) {
     resolveInitialTheme(initialPayload.theme),
   );
   const [parseErrors, setParseErrors] = useState<string[]>([]);
-  const [showSource, setShowSource] = useState(false);
 
   // Sidecar live-reload + history state
   const isSidecar = Boolean(initialPayload.sidecar);
@@ -376,15 +375,6 @@ function AmiuiApp({ payload: initialPayload }: { payload: MountPayload }) {
           <button
             type="button"
             className="amiui-icon-btn"
-            onClick={() => setShowSource((v) => !v)}
-            aria-pressed={showSource}
-            title="Toggle OpenUI Lang source"
-          >
-            {showSource ? "Hide DSL" : "DSL"}
-          </button>
-          <button
-            type="button"
-            className="amiui-icon-btn"
             onClick={toggleTheme}
             aria-label="Toggle color theme"
             title="Toggle light/dark theme"
@@ -517,13 +507,6 @@ function AmiuiApp({ payload: initialPayload }: { payload: MountPayload }) {
             </RendererErrorBoundary>
           </>
         )}
-
-        {showSource ? (
-          <section className="amiui-source-panel" aria-label="OpenUI Lang Source">
-            <div className="amiui-source-header">OpenUI Lang Source</div>
-            <pre className="amiui-source-code">{active.code}</pre>
-          </section>
-        ) : null}
       </main>
     </div>
   );

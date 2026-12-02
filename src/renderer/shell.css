@@ -173,8 +173,7 @@ body {
   padding-left: 18px;
 }
 
-.amiui-fallback-pre,
-.amiui-source-code {
+.amiui-fallback-pre {
   margin: 8px 0 0;
   padding: 12px;
   border-radius: 8px;
@@ -187,20 +186,6 @@ body {
   overflow-x: auto;
   white-space: pre-wrap;
   word-break: break-word;
-}
-
-.amiui-source-panel {
-  margin-top: 28px;
-  padding-top: 16px;
-  border-top: 1px solid var(--amiui-border);
-}
-
-.amiui-source-header {
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--amiui-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
 }
 
 .amiui-link-btn {

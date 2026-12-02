@@ -26,7 +26,7 @@ export const AMIUI_HTMLVIEW_CSP = [
   "base-uri 'none'",
 ].join("; ");
 
-const HEIGHT_REPORTER = `<script>(function(){var last=0;function send(){var h=Math.ceil(document.documentElement.getBoundingClientRect().height);if(h>0&&Math.abs(h-last)>1){last=h;parent.postMessage({type:"amiui-htmlview-height",height:h},"*")}}addEventListener("message",function(e){if(e.source===parent&&e.data==="amiui-htmlview-measure"){last=0;send()}});addEventListener("load",send);if(typeof ResizeObserver!=="undefined"){new ResizeObserver(send).observe(document.documentElement)}send()})()<\/script>`;
+const HEIGHT_REPORTER = `<script>(function(){var last=0;function send(){var b=document.body;var h=b?Math.ceil(Math.max(b.scrollHeight,b.getBoundingClientRect().height)):Math.ceil(document.documentElement.scrollHeight);if(h>0&&Math.abs(h-last)>1){last=h;parent.postMessage({type:"amiui-htmlview-height",height:h},"*")}}addEventListener("message",function(e){if(e.source===parent&&e.data==="amiui-htmlview-measure"){last=0;send()}});addEventListener("load",send);document.addEventListener("DOMContentLoaded",function(){send();if(typeof ResizeObserver!=="undefined"&&document.body){new ResizeObserver(send).observe(document.body)}});setTimeout(send,50)})()<\/script>`;
 
 export function buildSandboxedSrcDoc(
   html: string,
@@ -103,7 +103,6 @@ function SandboxedHtmlView({
   );
 
   useEffect(() => {
-    if (fixed !== null) return;
     const onMessage = (event: MessageEvent) => {
       if (event.source !== frameRef.current?.contentWindow) return;
       const data = event.data as { type?: string; height?: number } | null;
@@ -118,9 +117,10 @@ function SandboxedHtmlView({
     window.addEventListener("message", onMessage);
     frameRef.current?.contentWindow?.postMessage("amiui-htmlview-measure", "*");
     return () => window.removeEventListener("message", onMessage);
-  }, [fixed, srcDoc]);
+  }, [srcDoc]);
 
-  const boxHeight = fixed ?? measured ?? DEFAULT_HEIGHT;
+  // Auto-grow to fit content so sandboxed views never clip or trap users in a nested scrollbar.
+  const boxHeight = measured !== null ? Math.max(fixed ?? MIN_HEIGHT, measured) : (fixed ?? DEFAULT_HEIGHT);
 
   return (
     <div className="amiui-htmlview-wrap" data-amiui-sandbox="l2">
