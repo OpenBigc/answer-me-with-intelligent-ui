@@ -8,6 +8,20 @@
 
 ---
 
+## 真实渲染效果截图
+
+*以下截图全部截取自 100% 离线渲染的真实页面（已拦截所有外部网络请求）。*
+
+| 交互式显存计算器（浅色模式） | 交互式显存计算器（深色模式） |
+| --- | --- |
+| ![LLM KV Cache Calculator Light](./docs/assets/kv-cache-light.png) | ![LLM KV Cache Calculator Dark](./docs/assets/kv-cache-dark.png) |
+
+| 响应式 SVG 可视化（RoPE 旋转） | 多维度算法对比矩阵 |
+| --- | --- |
+| ![RoPE 2D Rotation](./docs/assets/rope-rotation.png) | ![RLHF Comparison](./docs/assets/rlhf-comparison.png) |
+
+---
+
 ## 为什么选择 AMIUI？
 
 | 方案 | Token 消耗 | 视觉一致性 | 交互能力 | 离线可用 | 额外 LLM 调用 |
@@ -62,28 +76,73 @@ cat examples/comparisons/rlhf-algorithms.openui | node dist/cli/amiui.mjs valida
 
 `skills/answer-me-with-intelligent-ui/` 遵循 [Agent Skills](https://agentskills.io) 规范，采用渐进式披露结构（`SKILL.md` + `references/` + 零依赖单文件 `scripts/amiui.mjs`）。
 
-将 `skills/answer-me-with-intelligent-ui` 复制或软链接到你的 Agent Skills 目录（如 `~/.agents/skills/answer-me-with-intelligent-ui` 或 `.claude/skills/answer-me-with-intelligent-ui`）即可使用。
+可通过 CLI 一键安装到常见 Agent 目录：
 
-安装后，Agent 会自动判断问题是否适合使用 Intelligent UI（或在你明确要求时触发），先校验 DSL 再渲染离线页面，并在终端返回简洁摘要与文件路径。
+```bash
+# 默认安装到 ~/.agents/skills/answer-me-with-intelligent-ui
+node dist/cli/amiui.mjs install
+
+# 或指定目标 Agent：agents | claude | codex | pi
+node dist/cli/amiui.mjs install --target claude
+node dist/cli/amiui.mjs install --target codex
+node dist/cli/amiui.mjs install --target pi
+
+# 或安装到任意自定义目录
+node dist/cli/amiui.mjs install --dest /path/to/skills/answer-me-with-intelligent-ui
+```
+
+安装后，Agent 会自动判断问题是否适合使用 Intelligent UI（或在你明确要求时触发），先校验 DSL 再渲染离线页面（或在检测到本地 Sidecar 时实时推送），并在终端返回简洁摘要。
+
+---
+
+## Browser Sidecar（常驻页面 + SSE 实时更新 + 历史记录）
+
+为了避免每次回答都打开新的浏览器标签页，可启动仅监听本地 `127.0.0.1` 的 Browser Sidecar：
+
+```bash
+# 终端 1：启动常驻 Sidecar（自动打开 http://127.0.0.1:3847/?session=default）
+node dist/cli/amiui.mjs serve
+
+# 终端 2：后续所有 `amiui render` 会自动发现运行中的 Sidecar，
+# 通过 SSE 直接热更新现有浏览器标签页
+node dist/cli/amiui.mjs render examples/calculators/llm-kv-cache.openui
+node dist/cli/amiui.mjs render examples/algorithms/rope-rotation.openui
+
+# 多 Agent / 多终端使用 --session 隔离
+node dist/cli/amiui.mjs render examples/comparisons/rlhf-algorithms.openui --session work
+
+# 查看或清理本地历史记录
+node dist/cli/amiui.mjs history
+node dist/cli/amiui.mjs history --session work --clear
+```
+
+Sidecar 页面内置 **History** 历史侧边栏、**Session** 切换器、实时连接指示（`● LIVE`）以及 **Export HTML** 一键导出独立离线 HTML。
 
 ---
 
 ## CLI 命令说明（`amiui`）
 
 ```text
-amiui render [file] [options]      校验并渲染 OpenUI Lang 为独立离线 HTML
+amiui render [file] [options]      校验并渲染 OpenUI Lang 为独立离线 HTML（或实时推送至 Sidecar）
+amiui serve [options]              启动本地 Browser Sidecar（SSE 实时热更新 + 历史记录 + 多会话隔离）
+amiui history [options]            查看或清空本地 Sidecar 历史记录
 amiui validate [file] [--json]     校验 OpenUI Lang 语法、引用与组件名
 amiui components [--json]          列出全部 52 个可用 Intelligent UI 组件
 amiui prompt                       输出 OpenUI Lang 语法与组件签名 Prompt
+amiui install [options]            一键安装 Agent Skill 到 ~/.agents、~/.claude、~/.codex 或 ~/.pi
 amiui doctor                       检查 Node.js、组件库、离线渲染包与浏览器打开器
 ```
 
 常用渲染选项：
 - `--out, -o <path>`：输出 HTML 路径（默认：`~/.amiui/pages/<timestamp>-<slug>.html`）
-- `--title, -t <text>`：页面标题（默认从首个 `Title(...)` 自动提取）
+- `--title, -t <text>`：页面标题（默认从主标题 `Title(...)` 自动提取）
 - `--theme <mode>`：主题模式 `auto`（默认）| `light` | `dark`
+- `--session <name>`：指定 Sidecar 会话名（默认：`default`）
+- `--sidecar <url>`：显式推送到指定 Sidecar 地址
+- `--no-sidecar`：即使 Sidecar 在运行也强制写出独立离线 HTML
+- `--fallback`：当 DSL 校验失败时，不生成空白页，而是渲染带错误详情的安全 Markdown 降级页
 - `--no-open`：不自动打开系统浏览器
-- `--json`：输出结构化 JSON（`{ path, url, title, warnings, opened }`）
+- `--json`：输出结构化 JSON
 
 ---
 
@@ -94,6 +153,7 @@ amiui doctor                       检查 Node.js、组件库、离线渲染包�
 - [`examples/charts/bias-variance-tradeoff.openui`](./examples/charts/bias-variance-tradeoff.openui) — 偏差-方差权衡交互式曲线（滑块调节模型复杂度与噪声）
 - [`examples/algorithms/transformer-architecture.openui`](./examples/algorithms/transformer-architecture.openui) — Decoder-only Transformer 架构 SVG 示意图与分阶段交互说明
 - [`examples/algorithms/rope-rotation.openui`](./examples/algorithms/rope-rotation.openui) — RoPE 旋转位置编码二维向量旋转交互演示
+- [`examples/algorithms/attention-zh.openui`](./examples/algorithms/attention-zh.openui) — 中文 + KaTeX 公式 + Python 代码 + 交互式复杂度计算示例
 
 ---
 

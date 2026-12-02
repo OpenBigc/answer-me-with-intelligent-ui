@@ -79,4 +79,41 @@ describe("amiui standalone CLI", () => {
       rmSync(dir, { recursive: true, force: true });
     }
   });
+
+  it("renders a safe Markdown fallback page when --fallback is passed on invalid DSL", () => {
+    const dir = mkdtempSync(join(tmpdir(), "amiui-fallback-"));
+    try {
+      const outPath = join(dir, "fallback.html");
+      const res = runAmiui(
+        ["render", "--fallback", "--no-open", "--json", "--out", outPath],
+        "root = BrokenWidget(123)",
+      );
+      expect(res.status).toBe(0);
+      const parsed = JSON.parse(res.stdout) as { ok: boolean; mode: string; validationErrors: string[] };
+      expect(parsed.ok).toBe(true);
+      expect(parsed.mode).toBe("fallback");
+      expect(parsed.validationErrors.length).toBeGreaterThan(0);
+
+      const html = readFileSync(outPath, "utf8");
+      expect(html).toContain('"mode":"fallback"');
+      expect(html).toContain("BrokenWidget");
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("installs the Agent Skill into a custom destination directory via `amiui install --dest`", () => {
+    const dir = mkdtempSync(join(tmpdir(), "amiui-install-"));
+    try {
+      const dest = join(dir, "answer-me-with-intelligent-ui");
+      const res = runAmiui(["install", "--dest", dest, "--json"]);
+      expect(res.status).toBe(0);
+      const parsed = JSON.parse(res.stdout) as { ok: boolean; destDir: string; target: string };
+      expect(parsed.ok).toBe(true);
+      expect(parsed.target).toBe("custom");
+      expect(readFileSync(join(dest, "SKILL.md"), "utf8")).toContain("name: answer-me-with-intelligent-ui");
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
 });

@@ -1,0 +1,45 @@
+$seqLen = 128
+$dim = 64
+
+attnCost = @Round($seqLen * $seqLen * $dim / 1000, 1)
+linearCost = @Round($seqLen * $dim * $dim / 1000, 1)
+
+intro = Text("**缩放点积注意力（Scaled Dot-Product Attention）** 通过将点积结果除以 $\\sqrt{d_k}$，防止高维空间中点积方差过大导致 Softmax 梯度消失。")
+
+formula = Math("\\text{Attention}(Q, K, V) = \\text{softmax}\\left(\\frac{QK^T}{\\sqrt{d_k}}\\right)V")
+
+controls = Card([
+  Title("复杂度对比参数", "md"),
+  Slider($seqLen, 16, 512, 16, "序列长度 n"),
+  Slider($dim, 32, 256, 32, "单头维度 d_k")
+], "outline", 3, 4)
+
+metrics = Grid([
+  Card([
+    Caption("注意力矩阵开销 O(n²·d)"),
+    Title("" + attnCost + "K ops", "xl", "chart1"),
+    Caption("随序列长度平方增长")
+  ], "soft", 1, 4),
+  Card([
+    Caption("线性投影开销 O(n·d²)"),
+    Title("" + linearCost + "K ops", "xl", "chart2"),
+    Caption("随序列长度线性增长")
+  ], "soft", 1, 4)
+], 2, 220, 3)
+
+codeBlock = Card([
+  Title("PyTorch 核心实现", "md"),
+  Code("import math\nimport torch\nimport torch.nn.functional as F\n\ndef scaled_dot_product_attention(q, k, v, mask=None):\n    d_k = q.size(-1)\n    scores = torch.matmul(q, k.transpose(-2, -1)) / math.sqrt(d_k)\n    if mask is not None:\n        scores = scores.masked_fill(mask == 0, float('-inf'))\n    weights = F.softmax(scores, dim=-1)\n    return torch.matmul(weights, v)", "python")
+], "outline", 2, 4)
+
+summary = Markdown("### 中文要点总结\n- **为什么除以 $\\sqrt{d_k}$**：当 $q, k \\sim \\mathcal{N}(0, 1)$ 时，$q \\cdot k$ 的方差为 $d_k$；缩放后方差恢复为 $1$，避免 Softmax 进入饱和区。\n- **长序列瓶颈**：当 $n > d_k$ 时，$O(n^2 d)$ 成为主要瓶颈，这也是 FlashAttention 与 GQA 的优化核心。")
+
+root = Col([
+  Title("缩放点积注意力（中文 + 公式 + 代码）", "xl"),
+  intro,
+  formula,
+  controls,
+  metrics,
+  codeBlock,
+  summary
+])

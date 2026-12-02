@@ -66,11 +66,12 @@ export interface OpenBrowserResult {
 }
 
 /**
- * Open a local HTML file in the user's default browser across Windows, macOS, and Linux.
+ * Open a local HTML file or localhost URL in the user's default browser across Windows, macOS, and Linux.
  */
-export function openInBrowser(filePath: string): OpenBrowserResult {
-  const absPath = resolve(filePath);
-  const url = toFileUrl(absPath);
+export function openInBrowser(target: string): OpenBrowserResult {
+  const isHttpUrl = /^https?:\/\//i.test(target);
+  const absPath = isHttpUrl ? target : resolve(target);
+  const url = isHttpUrl ? target : toFileUrl(absPath);
 
   if (process.env.CI || process.env.AMIUI_NO_OPEN === "1") {
     return { opened: false, url, reason: "Disabled by environment (CI or AMIUI_NO_OPEN=1)." };

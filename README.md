@@ -8,6 +8,20 @@
 
 ---
 
+## Real Rendered Screenshots
+
+*All screenshots below were captured from 100% offline rendered pages with external network requests blocked.*
+
+| Interactive Calculator (Light) | Interactive Calculator (Dark) |
+| --- | --- |
+| ![LLM KV Cache Calculator Light](./docs/assets/kv-cache-light.png) | ![LLM KV Cache Calculator Dark](./docs/assets/kv-cache-dark.png) |
+
+| Reactive SVG Visualization (RoPE) | Multi-Dimension Comparison Matrix |
+| --- | --- |
+| ![RoPE 2D Rotation](./docs/assets/rope-rotation.png) | ![RLHF Comparison](./docs/assets/rlhf-comparison.png) |
+
+---
+
 ## Why AMIUI?
 
 | Approach | Token Cost | Visual Quality | Interactivity | Works Offline | Extra LLM Call |
@@ -62,28 +76,73 @@ cat examples/comparisons/rlhf-algorithms.openui | node dist/cli/amiui.mjs valida
 
 `skills/answer-me-with-intelligent-ui/` follows the [Agent Skills](https://agentskills.io) specification with Progressive Disclosure (`SKILL.md`, `references/`, and a self-contained zero-install `scripts/amiui.mjs`).
 
-Copy or symlink `skills/answer-me-with-intelligent-ui` into your agent's skills directory (for example `~/.agents/skills/answer-me-with-intelligent-ui` or `.claude/skills/answer-me-with-intelligent-ui`).
+Install directly with the CLI:
 
-Once installed, the agent will automatically decide when a question benefits from Intelligent UI (or render on demand whenever you ask for an interactive UI/calculator/diagram), validate its OpenUI Lang, render an offline HTML page, and give you a concise summary in the terminal.
+```bash
+# Default (~/.agents/skills/answer-me-with-intelligent-ui)
+node dist/cli/amiui.mjs install
+
+# Or choose a specific agent target: agents | claude | codex | pi
+node dist/cli/amiui.mjs install --target claude
+node dist/cli/amiui.mjs install --target codex
+node dist/cli/amiui.mjs install --target pi
+
+# Or install to any custom directory
+node dist/cli/amiui.mjs install --dest /path/to/skills/answer-me-with-intelligent-ui
+```
+
+Once installed, the agent will automatically decide when a question benefits from Intelligent UI (or render on demand whenever you ask for an interactive UI/calculator/diagram), validate its OpenUI Lang, render an offline HTML page (or push live to your Browser Sidecar), and give you a concise summary in the terminal.
+
+---
+
+## Browser Sidecar (Live Reload + History + Sessions)
+
+Avoid opening a new browser tab on every answer by running the localhost-only Browser Sidecar:
+
+```bash
+# Terminal 1: start the persistent Sidecar (opens http://127.0.0.1:3847/?session=default)
+node dist/cli/amiui.mjs serve
+
+# Terminal 2: any subsequent `amiui render` auto-detects the running Sidecar
+# and updates the existing browser tab live over SSE
+node dist/cli/amiui.mjs render examples/calculators/llm-kv-cache.openui
+node dist/cli/amiui.mjs render examples/algorithms/rope-rotation.openui
+
+# Isolate multiple agents with --session
+node dist/cli/amiui.mjs render examples/comparisons/rlhf-algorithms.openui --session work
+
+# Inspect or clear local Sidecar history
+node dist/cli/amiui.mjs history
+node dist/cli/amiui.mjs history --session work --clear
+```
+
+The Sidecar UI includes a **History** sidebar (per-session timeline), **Session** switcher, live connection badge (`● LIVE`), and **Export HTML** to download any historical view as a 100% offline standalone HTML file.
 
 ---
 
 ## CLI Reference (`amiui`)
 
 ```text
-amiui render [file] [options]      Validate & render OpenUI Lang to standalone offline HTML
+amiui render [file] [options]      Validate & render OpenUI Lang to standalone offline HTML (or live-push to Sidecar)
+amiui serve [options]              Start the local Browser Sidecar server (SSE live reload + history + sessions)
+amiui history [options]            List or clear local Sidecar history entries
 amiui validate [file] [--json]     Validate OpenUI Lang syntax, references, and components
 amiui components [--json]          List all 52 available Intelligent UI components
 amiui prompt                       Print the OpenUI Lang system prompt & component signatures
+amiui install [options]            Install the Agent Skill into ~/.agents, ~/.claude, ~/.codex, or ~/.pi
 amiui doctor                       Check Node.js, component library, offline bundle, and browser opener
 ```
 
 Render options:
 - `--out, -o <path>`: Output HTML file path (default: `~/.amiui/pages/<timestamp>-<slug>.html`)
-- `--title, -t <text>`: Page title (auto-inferred from the first `Title(...)` if omitted)
+- `--title, -t <text>`: Page title (auto-inferred from the main `Title(...)` if omitted)
 - `--theme <mode>`: `auto` (default) | `light` | `dark`
+- `--session <name>`: Target Sidecar session (default: `default`)
+- `--sidecar <url>`: Push explicitly to a Sidecar URL
+- `--no-sidecar`: Always write standalone HTML even if a Sidecar is running
+- `--fallback`: On invalid DSL, render a safe Markdown fallback page with error details instead of failing
 - `--no-open`: Skip launching the system browser
-- `--json`: Emit structured JSON (`{ path, url, title, warnings, opened }`)
+- `--json`: Emit structured JSON
 
 ---
 
@@ -94,6 +153,7 @@ Render options:
 - [`examples/charts/bias-variance-tradeoff.openui`](./examples/charts/bias-variance-tradeoff.openui) — Interactive Bias–Variance Tradeoff curves with complexity & noise sliders
 - [`examples/algorithms/transformer-architecture.openui`](./examples/algorithms/transformer-architecture.openui) — Decoder-only Transformer SVG architecture diagram with interactive stage breakdown & KaTeX attention formula
 - [`examples/algorithms/rope-rotation.openui`](./examples/algorithms/rope-rotation.openui) — Interactive RoPE 2D vector rotation diagram driven by Token Position & Frequency sliders
+- [`examples/algorithms/attention-zh.openui`](./examples/algorithms/attention-zh.openui) — Chinese + KaTeX math + Python code + interactive complexity calculator
 
 ---
 

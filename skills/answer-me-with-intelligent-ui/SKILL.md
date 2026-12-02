@@ -48,7 +48,8 @@ For detailed routing heuristics and trigger modes (`Smart`, `Always-on`, `Manual
    EOF
    ```
    - Or write to a temp `.openui` file and run `node scripts/amiui.mjs render path/to/answer.openui --title "..."`.
-   - If validation fails, read the structured error messages, fix the DSL, and re-run (up to 2 retries). **Never** present a broken or empty page — if rendering still fails, fall back to a complete Markdown answer in the terminal.
+   - If the user has a Browser Sidecar running (`amiui serve`), `amiui render` automatically pushes the update to the existing tab over SSE (use `--session <name>` to isolate parallel agents or `--no-sidecar` to force a standalone file).
+   - If validation fails, read the structured error messages, fix the DSL, and re-run (up to 2 retries). Pass `--fallback` only when you intentionally want a safe Markdown error fallback page instead of a non-zero exit. **Never** present a broken or empty page — if rendering still fails, fall back to a complete Markdown answer in the terminal.
 5. **Reply in the terminal with full core value**:
    - Summarize the key conclusion, numbers, or comparison directly in the terminal so the user still gets the answer even without opening the browser.
    - Include the rendered local file path / `file://` URL returned by `amiui render`.

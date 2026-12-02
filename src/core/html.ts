@@ -10,7 +10,13 @@ export interface RenderHtmlOptions {
   code: string;
   title?: string;
   theme?: "auto" | "light" | "dark";
+  mode?: "openui" | "fallback";
+  validationErrors?: string[];
   fallbackMarkdown?: string;
+  sidecar?: {
+    session: string;
+    entryId?: string;
+  };
   rendererJs?: string;
   rendererCss?: string;
 }
@@ -77,6 +83,11 @@ function findRendererAssets(): { js: string; css: string } {
  * Derive a sensible page title from the OpenUI Lang code if none was provided.
  */
 export function inferTitleFromCode(code: string): string {
+  // Prefer an xl/lg page heading if present (root-level Title is often at the bottom of the file).
+  const xlMatch = code.match(/\bTitle\s*\(\s*"([^"\r\n]{1,120})"\s*,\s*"(?:xl|lg)"/);
+  if (xlMatch?.[1]) {
+    return xlMatch[1].trim();
+  }
   const titleMatch = code.match(/\bTitle\s*\(\s*"([^"\r\n]{1,120})"/);
   if (titleMatch?.[1]) {
     return titleMatch[1].trim();
@@ -98,12 +109,15 @@ export function buildStandaloneHtml(options: RenderHtmlOptions): string {
     code: options.code,
     title,
     theme,
+    mode: options.mode ?? "openui",
+    validationErrors: options.validationErrors ?? [],
     fallbackMarkdown: options.fallbackMarkdown,
+    sidecar: options.sidecar,
     generatedAt: new Date().toISOString(),
   };
 
-  // Strict CSP: zero external scripts/styles/fonts/connects; allows inline runtime with nonce
-  // and styles/data-URI fonts for offline KaTeX + ThemeProvider dynamic style injection.
+  // Strict CSP: zero external scripts/styles/fonts; in sidecar mode allow same-origin
+  // fetch/EventSource to localhost only, otherwise connect-src 'none'.
   const csp = [
     "default-src 'none'",
     `script-src 'nonce-${nonce}'`,
@@ -112,7 +126,7 @@ export function buildStandaloneHtml(options: RenderHtmlOptions): string {
     "img-src data: blob: https:",
     "media-src data: blob:",
     "frame-src blob: data:",
-    "connect-src 'none'",
+    options.sidecar ? "connect-src 'self'" : "connect-src 'none'",
     "form-action 'none'",
     "base-uri 'none'",
   ].join("; ");
