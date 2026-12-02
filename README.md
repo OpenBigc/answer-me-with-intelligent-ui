@@ -44,7 +44,15 @@
 
 ## Quick Start
 
-### 1. Build from Source
+### Option A: Let Your AI Agent Install It (Recommended)
+
+Send this prompt to Claude Code, Codex, Cursor, OpenCode, Gemini CLI, or Pi:
+
+> Follow `https://raw.githubusercontent.com/OpenBigc/answer-me-with-intelligent-ui/main/INSTALL.md` to install Answer Me With Intelligent UI for me.
+
+See [INSTALL.md](./INSTALL.md) for the complete self-contained agent install instructions.
+
+### Option B: Build from Source
 
 Requires **Node.js >= 20** and **pnpm**.
 

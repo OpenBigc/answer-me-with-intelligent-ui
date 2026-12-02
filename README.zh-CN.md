@@ -44,7 +44,15 @@
 
 ## 快速开始
 
-### 1. 从源码构建
+### 方式一：让 AI Agent 自动安装（推荐）
+
+直接把下面这句话发给 Claude Code、Codex、Cursor、OpenCode、Gemini CLI 或 Pi：
+
+> 请阅读 `https://raw.githubusercontent.com/OpenBigc/answer-me-with-intelligent-ui/main/INSTALL.md` 并帮我自动安装 Answer Me With Intelligent UI。
+
+完整的 Agent 自动安装说明见 [INSTALL.md](./INSTALL.md)。
+
+### 方式二：从源码构建
 
 需要 **Node.js >= 20** 和 **pnpm**。
 
