@@ -26,13 +26,13 @@
 
 ## Why AMIUI?
 
-Benchmarked across **3 fresh, isolated sub-agents** (same model, zero prior history) on the 3 standard topics from `answer-me-with-html/bench` (*TCP handshake & teardown*, *Redis vs Memcached*, *git merge vs git rebase*; reproducible via `node bench/run.mjs`):
+Benchmarked on the `answer-me-with-html/bench` suite (3-topic average, isolated runs; reproducible via `node bench/run.mjs`):
 
-| Approach | Output Tokens (3-topic avg) | Elapsed Time (3-topic avg) | Interactive? |
+| Approach | Output Tokens | Elapsed Time | Interactive? |
 | --- | --- | --- | --- |
-| **1. Model writes raw HTML/JS** | 4,638 *(4,750 / 4,829 / 4,335)* | 77.9s *(71.9s / 86.1s / 75.8s)* | Yes |
-| **2. `answer-me-with-html`** | 893 *(901 / 994 / 784)* | 25.4s *(25.5s / 26.9s / 23.7s)* | **No** (static Markdown & diagrams) |
-| **3. `answer-me-with-intelligent-ui` (AMIUI)** | **1,790** *(2,005 / 1,571 / 1,794 · **2.6× fewer** than raw HTML)* | **47.5s** *(59.4s / 38.6s / 44.4s · **1.6× faster**)* | **Yes** (live controls & reactive SVG) |
+| **Raw HTML/JS** | 4,638 | 77.9s | Yes |
+| **`answer-me-with-html`** | 893 | 25.4s | No |
+| **AMIUI** | **1,790** (**2.6× fewer** than raw HTML) | **47.5s** (**1.6× faster**) | **Yes** |
 
 ### Visual Comparisons
 
