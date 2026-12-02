@@ -146,7 +146,7 @@ body {
 
 .amiui-canvas {
   width: 100%;
-  overflow-x: auto;
+  overflow: visible;
 }
 
 .amiui-error-card {
