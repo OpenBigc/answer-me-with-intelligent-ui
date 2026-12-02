@@ -38,13 +38,13 @@
 
 #### 场景 1：交互式计算器 —— *LLM API vs 自建 GPU 推理月度成本*
 
-| 1. 直接手写 HTML | 2. `answer-me-with-html`（静态） | 3. **`answer-me-with-intelligent-ui`**（可交互） |
+| 1. 直接手写 HTML | 2. `answer-me-with-html` | 3. **`answer-me-with-intelligent-ui`** |
 | --- | --- | --- |
 | ![Raw HTML Cost Calculator](./docs/assets/compare/cost-raw.png) | ![answer-me-with-html Cost Calculator](./docs/assets/compare/cost-amh.png) | ![AMIUI Cost Calculator](./docs/assets/compare/cost-amiui.png) |
 
 #### 场景 2：分步交互图解 —— *HTTP 请求完整生命周期*
 
-| 1. 直接手写 HTML | 2. `answer-me-with-html`（静态 Mermaid） | 3. **`answer-me-with-intelligent-ui`**（动态交互 SVG） |
+| 1. 直接手写 HTML | 2. `answer-me-with-html` | 3. **`answer-me-with-intelligent-ui`** |
 | --- | --- | --- |
 | ![Raw HTML HTTP Lifecycle](./docs/assets/compare/http-raw.png) | ![answer-me-with-html HTTP Lifecycle](./docs/assets/compare/http-amh.png) | ![AMIUI HTTP Lifecycle](./docs/assets/compare/http-amiui.png) |
 

@@ -38,13 +38,13 @@ Benchmarked on the `answer-me-with-html/bench` suite (3-topic average, isolated 
 
 #### Case 1: Interactive Calculator — *LLM API vs Self-Hosted GPU Monthly Cost*
 
-| 1. Raw HTML | 2. `answer-me-with-html` (static) | 3. **`answer-me-with-intelligent-ui`** (interactive) |
+| 1. Raw HTML | 2. `answer-me-with-html` | 3. **`answer-me-with-intelligent-ui`** |
 | --- | --- | --- |
 | ![Raw HTML Cost Calculator](./docs/assets/compare/en/cost-raw.png) | ![answer-me-with-html Cost Calculator](./docs/assets/compare/en/cost-amh.png) | ![AMIUI Cost Calculator](./docs/assets/compare/en/cost-amiui.png) |
 
 #### Case 2: Interactive Step-by-Step Diagram — *HTTP Request Lifecycle*
 
-| 1. Raw HTML | 2. `answer-me-with-html` (static Mermaid) | 3. **`answer-me-with-intelligent-ui`** (interactive SVG) |
+| 1. Raw HTML | 2. `answer-me-with-html` | 3. **`answer-me-with-intelligent-ui`** |
 | --- | --- | --- |
 | ![Raw HTML HTTP Lifecycle](./docs/assets/compare/en/http-raw.png) | ![answer-me-with-html HTTP Lifecycle](./docs/assets/compare/en/http-amh.png) | ![AMIUI HTTP Lifecycle](./docs/assets/compare/en/http-amiui.png) |
 
