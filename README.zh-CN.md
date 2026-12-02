@@ -24,13 +24,26 @@
 
 ---
 
-## 为什么选择 AMIUI？
+## 为什么选择 AMIUI？（三方实测对比）
 
-| 方案 | Token 消耗 | 视觉一致性 | 交互能力 | 额外 LLM 调用 |
+为了客观对比三种方案，我们启动了 **3 个全新、上下文完全隔离的子 Agent**（相同模型、零历史上下文），输入完全一致的用户提问：
+
+> *“帮我详细讲解 LLM 推理中 KV Cache 的显存计算原理，给出 9B 模型在 300K 上下文下的显存估算（支持对比 BF16 / FP8 / INT4 精度、GQA 头数、以及权重与 KV Cache 的占比），并做成一个可以直接交互计算的页面。”*
+
+| 方案 | 输出 Token | 耗时 | 交互式计算器 | 实测表现 |
 | --- | --- | --- | --- | --- |
-| 终端纯 Markdown | 最低 | 纯文本 | 无 | 无 |
-| 让 Agent 手写 HTML/JS | 高且易出错 | 风格不统一 | 需手写 JS | 无 |
-| **AMIUI（OpenUI Lang + 本地渲染器）** | **紧凑 DSL** | **统一设计系统** | **滑块、图表、公式、SVG、表单联动** | **无** |
+| **1. 直接让模型手写 HTML/JS** | **27,222** | **187.7s**（约 3.1 分钟） | 有（16 个控件） | 单轮生成 62 KB 手写 HTML/JS，输出 Token 极高、耗时最长，且正文中出现未渲染的 `$O(S^2)$` 源码 |
+| **2. `answer-me-with-html`** | **4,462** | **59.6s** | **无**（仅静态表格/图表） | 架构限制禁止自定义 `<script>`，Agent 在页面顶部明确提示无法提供实时滑块计算器 |
+| **3. `answer-me-with-intelligent-ui`（AMIUI）** | **7,961**（比手写 HTML 省 **3.4×**） | **77.7s**（比手写 HTML 快 **2.4×**） | **有**（13 个联动控件 + 实时图表/SVG + KaTeX） | 仅需 14 KB 紧凑 OpenUI Lang DSL，即完成滑块、分段选择、预设切换、KaTeX 公式与实时图表联动 |
+
+*冷启动完整 Token 明细（同模型实测）：*
+- *直接手写 HTML*：Input 42,798 / **Output 27,222**（2 轮）
+- *`answer-me-with-html`*：Input 100,364（含 Cache Read 16,331）/ **Output 4,462**（6 轮，含首次读取 Skill 文档）
+- *`answer-me-with-intelligent-ui`*：Input 75,823（含 Cache Read 60,834）/ **Output 7,961**（6 轮，含首次冷启动读取 `SKILL.md` 与 `references/`；同会话后续提问无需重复读取）
+
+| 1. 直接手写 HTML（输出 `27,222` tokens · `187.7s`） | 2. `answer-me-with-html`（输出 `4,462` tokens · `59.6s`） | 3. **AMIUI**（输出 `7,961` tokens · `77.7s`） |
+| --- | --- | --- |
+| ![Raw HTML Result](./docs/assets/compare/raw-html-calc.png) | ![answer-me-with-html Result](./docs/assets/compare/amh-top.png) | ![AMIUI Result](./docs/assets/compare/amiui-calc.png) |
 
 ### 三层渲染策略
 
