@@ -64,7 +64,9 @@ Benchmarked on the `answer-me-with-html/bench` suite (3-topic average, isolated 
 
 Send this prompt to Claude Code, Codex, Cursor, OpenCode, Gemini CLI, or Pi:
 
-> Follow `https://raw.githubusercontent.com/OpenBigc/answer-me-with-intelligent-ui/main/INSTALL.md` to install Answer Me With Intelligent UI for me.
+```bash
+Follow https://raw.githubusercontent.com/OpenBigc/answer-me-with-intelligent-ui/main/INSTALL.md to install Answer Me With Intelligent UI for me.
+```
 
 Or run the `skills` CLI directly (no clone or build needed):
 

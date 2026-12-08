@@ -64,7 +64,9 @@
 
 直接把下面这句话发给 Claude Code、Codex、Cursor、OpenCode、Gemini CLI 或 Pi：
 
-> 请阅读 `https://raw.githubusercontent.com/OpenBigc/answer-me-with-intelligent-ui/main/INSTALL.md` 并帮我自动安装 Answer Me With Intelligent UI。
+```bash
+请阅读 https://raw.githubusercontent.com/OpenBigc/answer-me-with-intelligent-ui/main/INSTALL.md 并帮我自动安装 Answer Me With Intelligent UI。
+```
 
 或者直接用 `skills` CLI 一键安装（无需 clone 与构建）：
 
